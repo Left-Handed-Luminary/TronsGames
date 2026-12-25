@@ -54,6 +54,7 @@ The repository includes several one-page games and experiments, including:
 | `ghostboy.html` | Character-based browser game experiment |
 | `hue-drift.html` | Bedtime color-gradient tile puzzle with dim palettes, pinch zoom, and no timers (tests: `node --test tools/test-hue-drift.mjs`) |
 | `latex-modeler.html` | Interactive 3D studio for shaping and rendering a tactile membrane |
+| [Mainline](mainline.html) | 3D model railroad simulator set in Union City |
 | `mega-minesweeper.html` | Expanded Minesweeper-style puzzle game |
 | `newtons-cradle.html` | Momentum-transfer timing challenge inspired by the classic desktop toy |
 | `mergation.html` | Merge-style browser game prototype |
