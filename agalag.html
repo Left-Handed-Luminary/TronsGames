@@ -31,7 +31,7 @@ li {margin:10px}
 }
 </style>
 <main>
-<canvas id="gameCanvas" width="288" height="384" aria-label="Command the alien fleet. Destroy the white fighter with three hits."></canvas>
+<canvas id="gameCanvas" width="288" height="384" aria-label="Command the alien fleet. Destroy the white fighter by draining its health bar."></canvas>
 <button id="start">PLAY ▶</button>
 </main>
 <nav aria-label="Fleet controls">
@@ -88,10 +88,12 @@ const keys=new Set();
 let fleet, fighter, lead, shots, sparks, offset, time, cooldown, turn, score, stage;
 let state='title';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-function round() {
+const fighterHealth=15, shieldDuration=1.45;
+const entryDuration=2.6;
+function round(flyIn=true) {
     time=offset=cooldown=turn=0;
     fleet=[]; shots=[]; sparks=[];
-    fighter={x:144,y:332,hp:3,shield:0,fire:1.1};
+    fighter={x:144,y:332,hp:fighterHealth,shield:0,fire:.4};
     const rows=[[5,7,9,9,9],[9,7,5,9,9],[9,9,9,7,5]];
     rows[(stage-1)%rows.length].forEach((count,row)=>{
         for(let i=0;i<count;i++) {
@@ -100,6 +102,24 @@ function round() {
         }
     });
     lead=fleet.find(s=>s.dx===0 && s.row===4);
+    // Start with the command ship on screen. Wing pairs sweep in from both sides.
+    let slot=0;
+    for(const ship of fleet) {
+        ship.ready=!flyIn || ship===lead;
+        ship.visible=ship.ready;
+        if(ship.ready) continue;
+        ship.side=slot%2 ? 1 : -1;
+        ship.arrival=Math.floor(slot++/2)*.48;
+    }
+}
+function flyIntoFormation(ship,homeX,homeY) {
+    const t=clamp((time-ship.arrival)/entryDuration,0,1);
+    const ease=t*t*(3-2*t);
+    const arc=Math.sin(Math.PI*t);
+    ship.x=(144+ship.side*155)*(1-ease)+homeX*ease-ship.side*arc*72+offset*(1-ease)*arc;
+    ship.y=75+(homeY-75)*ease+arc*142;
+    ship.visible=t>0 && ship.x>=7 && ship.x<=281;
+    ship.ready=t===1;
 }
 function begin() {
     if(state==='paused') return pause();
@@ -135,17 +155,19 @@ function burst(x,y,color) {
 function hit() {
     if(fighter.shield>0) return;
     fighter.hp--;
-    fighter.shield=1.25;
-    score+=200;
+    fighter.shield=shieldDuration;
+    score+=600/fighterHealth;
     burst(fighter.x,fighter.y,'#ff6243');
     if(!fighter.hp) finish(true);
 }
 // Rotate wing support through every surviving ship. Lead shots track gently.
 function volley() {
+    if(!lead) return;
+    const support=fleet.filter(s=>s.ready && s!==lead);
     cooldown=.42;
     SFX.shoot();
     const group=new Set([lead]);
-    for(let i=0;i<4;i++) group.add(fleet[turn++%fleet.length]);
+    for(let i=0;i<Math.min(4,support.length);i++) group.add(support[turn++%support.length]);
     for(const ship of group) {
         const aimed=ship===lead;
         shots.push({x:ship.x,y:ship.y+6,vy:195,aimed,
@@ -161,6 +183,11 @@ function update(dt) {
     for(const ship of fleet) {
         const homeX=144+offset+ship.dx+5*Math.sin(time*2);
         const homeY=ship.home+2*Math.sin(time*3+ship.row);
+        if(!ship.ready) {
+            flyIntoFormation(ship,homeX,homeY);
+            if(ship.ready && !lead) lead=ship;
+            continue;
+        }
         if(!ship.dive) {
             ship.x=homeX; ship.y=homeY;
             continue;
@@ -185,9 +212,10 @@ function update(dt) {
     cooldown-=dt;
     if(keys.has('fire') && cooldown<=0) volley();
     fighter.fire-=dt;
-    if(fighter.fire<=0) {
-        fighter.fire=1.35;
-        const target=fleet.reduce((a,b)=>Math.abs(a.x-fighter.x)<Math.abs(b.x-fighter.x)?a:b);
+    const targets=fleet.filter(s=>s.visible);
+    if(fighter.fire<=0 && targets.length) {
+        fighter.fire=targets.some(s=>!s.ready) ? 1.15 : 1.55;
+        const target=targets.reduce((a,b)=>Math.abs(a.x-fighter.x)<Math.abs(b.x-fighter.x)?a:b);
         shots.push({x:fighter.x,y:319,vx:(target.x-fighter.x)*.6,vy:-120});
         SFX.heroFire();
     }
@@ -197,13 +225,13 @@ function update(dt) {
         bullet.y+=bullet.vy*dt;
         const touches=(s,r)=>Math.abs(s.x-bullet.x)<r && Math.abs(s.y-bullet.y)<9;
         if(bullet.vy<0) {
-            const victim=fleet.find(s=>touches(s,7));
+            const victim=fleet.find(s=>s.visible && touches(s,7));
             if(!victim) continue;
             bullet.dead=true;
             burst(victim.x,victim.y,'#4afaff');
             fleet.splice(fleet.indexOf(victim),1);
             if(!fleet.length) return finish(false);
-            if(victim===lead) lead=fleet[fleet.length-1];
+            if(victim===lead) lead=fleet.findLast(s=>s.ready);
         } else if(touches(fighter,13)) {
             bullet.dead=true;
             hit();
@@ -273,6 +301,7 @@ function draw(t) {
         label(String(n).padStart(x===244?2:5,'0'),x,17,white,2);
     }
     for(const s of fleet) {
+        if(!s.visible) continue;
         sprite(wings[s.row],colors[s.row],s.x,s.y);
         if(s===lead) for(const side of [-1,1]) {
             box(s.x+side*9,s.y-5,1,10,gold);
@@ -285,7 +314,7 @@ function draw(t) {
         box(b.x,b.y+2,1,3,white);
     }
     if(fighter.hp) {
-        if(fighter.shield>0) box(fighter.x-13,321,27,1,cyan);
+        if(fighter.shield>0) box(fighter.x-13,321,Math.ceil(27*fighter.shield/shieldDuration),1,cyan);
         sprite(jet,['',pink,'#426fff',white,Math.sin(t*28)>0?gold:pink],fighter.x,fighter.y);
     }
     for(const p of sparks) box(p.x,p.y,2,2,p.color);
@@ -298,10 +327,10 @@ function draw(t) {
         const tip=state==='title'?'DESTROY THE WHITE FIGHTER':state==='won'?fleet.length+' SHIPS SAVED':state==='lost'?'FLEET LOST':'PRESS P TO RESUME';
         label(tip,144,232,white);
     }
-    if(state==='title') label('3 HITS TO WIN',144,303,pink);
+    if(state==='title') label('HOLD FIRE TO ATTACK',144,303,pink);
     label('STAGE '+stage,37,351,gold);
-    label('FIGHTER',215,351,pink);
-    for(let i=0;i<3;i++) box(242+i*10,351,7,7,i<fighter.hp?pink:'#462034');
+    label('FIGHTER',156,351,pink);
+    for(let i=0;i<fighterHealth;i++) box(184+i*6,351,5,7,i<fighter.hp?pink:'#462034');
     box(12,365,264,1,'#292956');
     label('A D MOVE    SPACE FIRE    DOWN DIVE',144,372,cyan);
 }
@@ -317,7 +346,7 @@ function pause() {
 function press(key) {
     if(state!=='playing') begin();
     keys.add(key);
-    if(key==='dive' && !lead.dive) lead.dive=.001;
+    if(key==='dive' && lead && !lead.dive) lead.dive=.001;
     if(key==='fire' && cooldown<=0) volley();
 }
 const controls={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowDown:'dive',KeyS:'dive',Space:'fire'};
@@ -381,7 +410,7 @@ function frame(now) {
     requestAnimationFrame(frame);
 }
 stage=1;score=0;
-round();
+round(false);
 requestAnimationFrame(frame);
 </script>
 </html>
