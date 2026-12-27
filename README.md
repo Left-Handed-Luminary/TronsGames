@@ -40,7 +40,7 @@ The repository includes several one-page games and experiments, including:
 | Game File | Description |
 |---|---|
 | `agalag.html` | Lead an alien fleet against a lone computer-controlled fighter |
-| `asteroid-clone.html` | Asteroids-style browser game prototype |
+| `asteroid-clone.html` | Steer a surviving asteroid and ram the triangle ship |
 | `bughouse-tutor.html` | Bughouse chess with two boards, three computer players, move explanations, reserve drops, and takebacks |
 | [Canyon Rush](canyon-rush.html) | 3D Grand Canyon BMX race with five rivals, boost pads, aerial flips, and keyboard or touch controls |
 | `chromatic-drift.html` | Color and movement based arcade experiment |

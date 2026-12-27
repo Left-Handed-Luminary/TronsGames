@@ -3,77 +3,34 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cosmic Assault - Asteroid Shooter</title>
-
-    <!-- PWA MANIFEST LINK -->
-    <link rel="manifest" href="/manifest.json">
-    
-    <script src="https://cdn.tailwindcss.com"></script>
+    <title>Cosmic Assault</title>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&display=swap');
-        
+        * { box-sizing: border-box }
         body {
-            background-color: #0d0d1a; /* Deep space background */
-            font-family: 'Orbitron', sans-serif;
-            color: #ffffff;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-            margin: 0;
-            overflow: hidden; /* Prevent body scroll */
+            margin: 0; min-height: 100svh; display: grid; place-items: center;
+            background: radial-gradient(ellipse at center, #111f38, #050915 80%);
+            font: 16px system-ui, sans-serif; color: #edf6ff; text-align: center;
         }
-        
-        #game-container {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            width: 100%;
-            max-width: 900px;
-            padding: 10px;
-        }
-
-        #gameCanvas {
-            background-color: #000000;
-            border: 2px solid #55e6c1; /* Sci-fi border color */
-            box-shadow: 0 0 20px #55e6c155;
-            touch-action: none; /* Prevent scrolling/zooming on canvas */
-            width: 100%; /* Fluid width */
-            max-width: 800px;
-        }
-
+        #game-container { width: min(800px, 96vw, max(500px, (100svh - 325px) * 1.7778)); padding: 12px 0 }
+        h1 { font: italic 900 clamp(22px,5vw,38px) system-ui; letter-spacing: .09em; margin: 0 0 12px }
+        h1 span, #overlay-title { color: #55e6c1 }
         #ui-stats {
-            display: flex;
-            justify-content: space-between;
-            width: 100%;
-            max-width: 800px;
-            padding: 10px 0;
-            font-size: 1rem;
-            color: #55e6c1;
+            display: flex; justify-content: space-between; align-items: center;
+            font: bold clamp(11px,2.7vw,16px) monospace; margin-bottom: 8px;
         }
-
-        #overlay {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.85);
-            display: none; /* Controlled by JS */
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            text-align: center;
-            z-index: 10;
+        #lives-display { display: flex; gap: 5px }
+        #lives-display svg { width: clamp(17px,4vw,25px) }
+        #objective { color: #ffcb76 }
+        #gameCanvas {
+            display: block; width: 100%; border: 1px solid #47888d;
+            border-radius: 10px; box-shadow: 0 0 32px #55e6c115;
+            touch-action: none;
         }
-
-        #overlay h1 {
-            font-size: 2.5rem;
-            margin-bottom: 20px;
-            color: #ff4d6d; /* Danger color */
-            text-shadow: 0 0 10px #ff4d6d;
-        }
-
+        #overlay-title { font-size: 23px; margin: 12px 0 0 }
+        p { margin: 8px auto 14px; line-height: 1.45 }
+        #hint { color: #a5b9d3; font-size: 14px }
+        #leaderboard { border-top: 1px solid #345; margin-top: 12px }
+        [hidden] { display: none !important }
         #overlay button {
             background: linear-gradient(45deg, #55e6c1, #308f7b);
             color: #000000;
@@ -110,23 +67,12 @@
             box-shadow: 0 0 10px #55e6c1;
         }
 
-        #mobile-controls {
-            display: flex;
-            justify-content: space-between;
-            width: 100%;
-            max-width: 800px;
-            padding: 10px 0;
+        #mobile-controls { display: none; margin-top: 12px; touch-action: none }
+        @media (pointer: coarse), (max-width: 767px) {
+            #mobile-controls { display: flex; justify-content: center; gap: 8px }
+            .control-button { padding: 0; width: 56px; height: 56px }
+            #game-container { width: min(96vw, 120svh) }
         }
-
-        /* Responsive styling for controls and leaderboard */
-        @media (min-width: 768px) {
-            #mobile-controls { display: none; }
-        }
-        @media (max-width: 767px) {
-            #mobile-controls { display: flex; }
-            #leaderboard { margin-top: 10px; font-size: 0.85rem; }
-        }
-
         #gemini-output button {
             background: #ff4d6d;
             border: 1px solid #ff4d6d;
@@ -142,30 +88,23 @@
 
 <div id="game-container">
     
+    <h1>COSMIC <span>ASSAULT</span></h1>
     <div id="ui-stats">
-        <span id="score-display">SCORE: 0</span>
-        <span id="lives-display">LIVES: 3</span>
+        <span id="lives-display" role="img"></span>
+        <span id="objective" aria-live="polite"></span>
+        <span id="score-display">SCORE 0</span>
     </div>
-
-    <canvas id="gameCanvas" width="800" height="450"></canvas>
-
-    <!-- Mobile Controls -->
-    <div id="mobile-controls">
-        <div class="dir-controls">
-            <button class="control-button thrust" data-action="thrust" title="Thrust (W / Arrow Up)">▲</button>
-            <button class="control-button left" data-action="left" title="Turn Left (A / Arrow Left)">⟲</button>
-            <button class="control-button right" data-action="right" title="Turn Right (D / Arrow Right)">⟳</button>
-        </div>
-        <div>
-            <button class="control-button" id="fire-button" title="Fire (Space)">🔥</button>
-        </div>
+    <canvas id="gameCanvas" width="800" height="450" aria-label="Steer the mint asteroid around the red triangle"></canvas>
+    <div id="mobile-controls" hidden>
+        <button class="control-button" data-key="a" aria-label="Left">←</button>
+        <button class="control-button" data-key="w" aria-label="Up">↑</button>
+        <button class="control-button" data-key="s" aria-label="Down">↓</button>
+        <button class="control-button" data-key="d" aria-label="Right">→</button>
     </div>
-
     <div id="overlay">
-        <h1 id="overlay-title">GAME OVER</h1>
-        <p id="overlay-score" class="text-xl mb-4">Final Score: 0</p>
-        <button id="start-button">RESTART</button> <!-- Button now uses event listener -->
-
+        <h2 id="overlay-title">You’re the mint asteroid</h2>
+        <p id="overlay-score">Dodge the ship’s shots. If hit, take over a surviving asteroid.<br>When only one remains, ram the triangle to win.</p>
+        <button id="start-button">START GAME</button>
         <!-- Score Commentary and TTS -->
         <div id="gemini-output" class="mt-6 w-full max-w-sm text-center p-3 rounded-lg bg-[#333344] border border-[#ff4d6d55]">
             <p id="score-commentary" class="text-md text-[#ff4d6d] font-bold mb-2">Awaiting score analysis...</p>
@@ -175,8 +114,8 @@
         </div>
         
         <p id="high-score-message" class="text-lg mt-4 text-[#55e6c1]"></p>
-        <p class="text-sm mt-4 text-gray-400">Controls: WASD or Arrow Keys for movement, Space to fire.</p>
     </div>
+    <p id="hint">Move with WASD, arrow keys or drag on the field.</p>
 
     <!-- Leaderboard UI -->
     <div id="leaderboard" class="w-full max-w-[800px] mt-4 p-4 rounded-lg bg-[#222233] border border-[#55e6c155]">
@@ -189,26 +128,8 @@
 
 </div>
 
-<script type="module">
-    // --- Firebase and PWA Setup Imports ---
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { 
-        getFirestore, collection, doc, setDoc, query, onSnapshot, serverTimestamp, setLogLevel 
-    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
-    // PWA Service Worker Registration
-    if ('serviceWorker' in navigator) {
-        window.addEventListener('load', () => {
-            navigator.serviceWorker.register('/service-worker.js')
-                .then(registration => {
-                    console.log('ServiceWorker registration successful with scope: ', registration.scope);
-                })
-                .catch(err => {
-                    console.log('ServiceWorker registration failed: ', err);
-                });
-        });
-    }
+<script>
+    let getFirestore, collection, doc, setDoc, query, onSnapshot, serverTimestamp;
 
     // --- Global Audio State ---
     let audioContext = null; 
@@ -487,14 +408,18 @@
     
     async function setupFirebase() {
         if (Object.keys(firebaseConfig).length === 0) {
-            console.error("Firebase config is missing. High score persistence disabled.");
+            document.getElementById('leaderboard').hidden = true;
             return;
         }
         
+        const base = 'https://www.gstatic.com/firebasejs/11.6.1/firebase-';
+        const {initializeApp} = await import(base + 'app.js');
+        const {getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged} = await import(base + 'auth.js');
+        ({collection, doc, setDoc, query, onSnapshot, serverTimestamp, getFirestore} = await import(base + 'firestore.js'));
         app = initializeApp(firebaseConfig);
         db = getFirestore(app);
         auth = getAuth(app);
-        setLogLevel('debug');
+
 
         try {
             if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
@@ -600,56 +525,6 @@
     const overlayScore = document.getElementById('overlay-score');
     const highScoreMessage = document.getElementById('high-score-message');
 
-    // Constants 
-    const SHIP_SIZE = 25;
-    const SHIP_THRUST = 0.05;
-    const SHIP_FRICTION = 0.99;
-    const ROTATION_SPEED = 0.05;
-    const BULLET_SPEED = 5;
-    const BULLET_MAX_AGE = 60;
-    const ASTEROID_SPAWN_INTERVAL = 120;
-    const RESPAWN_TIME_FRAMES = 5 * 60; // 5 seconds * 60 FPS
-
-    // Game state variables 
-    let gameLoopId;
-    let score = 0;
-    let lives = 3;
-    let isGameOver = true;
-    let asteroidSpawnTimer = 0;
-    let ship;
-    let asteroids = [];
-    let bullets = [];
-    
-    // NEW Respawn State
-    let isRespawning = false;
-    let respawnTimer = 0;
-    
-    let keys = {
-        'w': false, 'a': false, 'd': false, 
-        'ArrowUp': false, 'ArrowLeft': false, 'ArrowRight': false, 
-        ' ': false 
-    };
-
-    function resizeCanvas() {
-        const container = document.getElementById('game-container');
-        const containerWidth = container.clientWidth - 20;
-        const BASE_WIDTH = 800;
-        const BASE_HEIGHT = 450; 
-        canvas.width = BASE_WIDTH;
-        canvas.height = BASE_HEIGHT;
-        const aspectRatio = BASE_HEIGHT / BASE_WIDTH;
-        canvas.style.height = `${containerWidth * aspectRatio}px`;
-    }
-
-    function checkCollision(obj1, obj2) {
-        const r1 = obj1.radius || (obj1.size / 2);
-        const r2 = obj2.radius || (obj2.size / 2);
-        const dx = obj1.x - obj2.x;
-        const dy = obj1.y - obj2.y;
-        const distance = Math.sqrt(dx * dx + dy * dy);
-        return distance < (r1 + r2);
-    }
-    
     function createAsteroidShape(radius) {
         const numVertices = Math.floor(Math.random() * 5) + 8;
         const shape = [];
@@ -663,417 +538,317 @@
         return shape;
     }
     
-    class Ship {
-        constructor() {
-            this.x = canvas.width / 2;
-            this.y = canvas.height / 2;
-            this.vx = 0;
-            this.vy = 0;
-            this.angle = Math.PI / 2;
-            this.size = SHIP_SIZE;
-            this.radius = SHIP_SIZE / 2;
-            this.canFire = true;
-            this.fireCooldown = 0;
-        }
-        update() {
-            if (keys['a'] || keys['ArrowLeft']) { this.angle += ROTATION_SPEED; }
-            if (keys['d'] || keys['ArrowRight']) { this.angle -= ROTATION_SPEED; }
-            if (keys['w'] || keys['ArrowUp']) {
-                this.vx += SHIP_THRUST * Math.cos(this.angle);
-                this.vy -= SHIP_THRUST * Math.sin(this.angle);
-            }
-            this.vx *= SHIP_FRICTION;
-            this.vy *= SHIP_FRICTION;
-            this.x += this.vx;
-            this.y += this.vy;
-            if (this.x < 0) this.x = canvas.width;
-            if (this.x > canvas.width) this.x = 0;
-            if (this.y < 0) this.y = canvas.height;
-            if (this.y > canvas.height) this.y = 0;
-            if (this.fireCooldown > 0) { this.fireCooldown--; }
-            this.canFire = this.fireCooldown === 0;
-            if ((keys[' '] || keys['fire']) && this.canFire) {
-                this.fire();
-                this.fireCooldown = 15;
-            }
-        }
-        fire() {
-            playLaserSound(); 
-            
-            const bullet = new Bullet(
-                this.x + (this.size * Math.cos(this.angle)),
-                this.y - (this.size * Math.sin(this.angle)),
-                this.angle
-            );
-            bullets.push(bullet);
-        }
-        draw() {
-            ctx.save();
-            ctx.translate(this.x, this.y);
-            ctx.rotate(-this.angle + Math.PI / 2);
-            ctx.beginPath();
-            ctx.moveTo(0, -this.size * 0.8);
-            ctx.lineTo(-this.size * 0.6, this.size * 0.5);
-            ctx.lineTo(this.size * 0.6, this.size * 0.5);
-            ctx.closePath();
-            ctx.fillStyle = '#ffffff';
-            ctx.fill();
-            if (keys['w'] || keys['ArrowUp']) {
-                ctx.beginPath();
-                ctx.moveTo(0, this.size * 0.6);
-                ctx.lineTo(-this.size * 0.4, this.size * 0.8 + Math.random() * 5);
-                ctx.lineTo(this.size * 0.4, this.size * 0.8 + Math.random() * 5);
-                ctx.closePath();
-                ctx.fillStyle = '#ff9900';
-                ctx.fill();
-            }
-            ctx.restore();
-        }
-    }
-
-    class Bullet {
-        constructor(x, y, angle) {
-            this.x = x;
-            this.y = y;
-            this.vx = BULLET_SPEED * Math.cos(angle);
-            this.vy = -BULLET_SPEED * Math.sin(angle);
-            this.size = 3;
-            this.age = 0;
-            this.radius = this.size / 2;
-        }
-
-        update() {
-            this.x += this.vx;
-            this.y += this.vy;
-            this.age++;
-            if (this.x < -this.size || this.x > canvas.width + this.size ||
-                this.y < -this.size || this.y > canvas.height + this.size) {
-                this.age = BULLET_MAX_AGE + 1;
-            }
-        }
-
-        draw() {
-            ctx.fillStyle = '#ff4d6d';
-            ctx.beginPath();
-            ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-            ctx.fill();
-        }
-    }
-    
-    class Asteroid {
-        constructor(x, y, radius) {
-            this.x = x;
-            this.y = y;
-            this.radius = radius;
-            this.vx = (Math.random() - 0.5) * 1.5;
-            this.vy = (Math.random() - 0.5) * 1.5;
-            this.rotationSpeed = (Math.random() - 0.5) * 0.02;
-            this.angle = Math.random() * Math.PI * 2;
-            this.shape = createAsteroidShape(radius);
-            this.color = '#aaaaaa';
-        }
-
-        update() {
-            this.x += this.vx;
-            this.y += this.vy;
-            this.angle += this.rotationSpeed;
-            if (this.x < -this.radius) this.x = canvas.width + this.radius;
-            if (this.x > canvas.width + this.radius) this.x = -this.radius;
-            if (this.y < -this.radius) this.y = canvas.height + this.radius;
-            if (this.y > canvas.height + this.radius) this.y = -this.radius;
-        }
-
-        draw() {
-            ctx.save();
-            ctx.translate(this.x, this.y);
-            ctx.rotate(this.angle);
-            ctx.beginPath();
-            this.shape.forEach(([x, y], index) => {
-                if (index === 0) { ctx.moveTo(x, y); } else { ctx.lineTo(x, y); }
-            });
-            ctx.closePath();
-            ctx.lineWidth = 2;
-            ctx.strokeStyle = '#cccccc';
-            ctx.stroke();
-            ctx.fillStyle = '#666666';
-            ctx.fill();
-            ctx.restore();
-        }
-        
-        split() {
-            playExplosionSound(); 
-            
-            const newAsteroids = [];
-            if (this.radius > 15) {
-                const newRadius = this.radius / 2;
-                for (let i = 0; i < 3; i++) {
-                    const newAsteroid = new Asteroid(
-                        this.x + (Math.random() * 10 - 5),
-                        this.y + (Math.random() * 10 - 5),
-                        newRadius
-                    );
-                    newAsteroid.vx = (Math.random() - 0.5) * 3; 
-                    newAsteroid.vy = (Math.random() - 0.5) * 3;
-                    newAsteroids.push(newAsteroid);
-                }
-                score += 25;
-            } else {
-                score += 50;
-            }
-            scoreDisplay.textContent = `SCORE: ${score}`;
-            return newAsteroids;
-        }
-    }
-
-    function spawnAsteroid() {
-        let x, y, radius = 40 + Math.random() * 20;
-        const side = Math.floor(Math.random() * 4); 
-        switch (side) {
-            case 0: x = Math.random() * canvas.width; y = -radius; break;
-            case 1: x = canvas.width + radius; y = Math.random() * canvas.height; break;
-            case 2: x = Math.random() * canvas.width; y = canvas.height + radius; break;
-            case 3: x = -radius; y = Math.random() * canvas.height; break;
-        }
-        const newAsteroid = new Asteroid(x, y, radius);
-        asteroids.push(newAsteroid);
-    }
-    
-    function updateGame() {
-        if (isGameOver) return;
-        
-        // NEW: Handle Respawn Logic
-        if (isRespawning) {
-            respawnTimer--;
-            if (respawnTimer <= 0) {
-                isRespawning = false;
-                ship = new Ship(); // Spawn new ship object
-            }
-            // Skip ship controls/collisions while respawning
-            return; 
-        }
-
-        ship.update();
-        bullets.forEach(bullet => bullet.update());
-        asteroids.forEach(asteroid => asteroid.update());
-
-        asteroidSpawnTimer++;
-        if (asteroidSpawnTimer >= ASTEROID_SPAWN_INTERVAL) {
-            if (asteroids.length < 10) { spawnAsteroid(); }
-            asteroidSpawnTimer = 0;
-        }
-
-        const newAsteroidsAfterCollisions = [];
-        asteroids = asteroids.filter(asteroid => {
-            let hit = false;
-            bullets = bullets.filter(bullet => {
-                if (checkCollision(bullet, asteroid)) { hit = true; return false; }
-                return true;
-            });
-            if (hit) {
-                newAsteroidsAfterCollisions.push(...asteroid.split());
-                return false;
-            }
-            return true;
-        });
-        asteroids.push(...newAsteroidsAfterCollisions);
-
-        for (let i = 0; i < asteroids.length; i++) {
-            if (checkCollision(ship, asteroids[i])) {
-                // NEW: Play ship explosion sound
-                playShipExplosionSound();
-                
-                lives--;
-                livesDisplay.textContent = `LIVES: ${lives}`;
-                
-                asteroids.splice(i, 1);
-                i--;
-                
-                if (lives <= 0) {
-                    gameOver();
-                    break;
-                } else {
-                    // NEW: Start respawn sequence
-                    isRespawning = true;
-                    respawnTimer = RESPAWN_TIME_FRAMES;
-                    
-                    // Reset ship controls during respawn
-                    Object.keys(keys).forEach(k => keys[k] = false);
-                    break; 
-                }
-            }
-        }
-        bullets = bullets.filter(bullet => bullet.age <= BULLET_MAX_AGE);
-    }
-    
-    function drawGame() {
-        ctx.fillStyle = '#000000';
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-        asteroids.forEach(asteroid => asteroid.draw());
-        bullets.forEach(bullet => bullet.draw());
-        
-        // NEW: Draw ship only if NOT respawning
-        if (!isGameOver) { 
-            if (!isRespawning) {
-                ship.draw(); 
-            } else {
-                // Draw the countdown timer during respawn
-                const remainingSeconds = Math.ceil(respawnTimer / 60);
-                
-                ctx.font = "20px 'Orbitron', sans-serif";
-                ctx.fillStyle = '#ff4d6d';
-                ctx.textAlign = 'center';
-                ctx.fillText(
-                    "RESPAWNING", 
-                    canvas.width / 2, 
-                    canvas.height / 2 - 40
-                );
-                
-                ctx.font = "80px 'Orbitron', sans-serif";
-                ctx.fillStyle = '#ff4d6d'; 
-                ctx.fillText(
-                    remainingSeconds.toString(), 
-                    canvas.width / 2, 
-                    canvas.height / 2 + 30
-                );
-            }
-        }
-
-    }
-
-    function gameLoop() {
-        if (!isGameOver) {
-            updateGame();
-            drawGame();
-            gameLoopId = requestAnimationFrame(gameLoop);
-        }
-    }
-    
-    function startGame() {
-        if (audioContext && audioContext.state === 'suspended') {
-            audioContext.resume().catch(e => console.error("Failed to resume AudioContext:", e));
-        }
-
-        score = 0;
-        lives = 3;
-        isGameOver = false;
-        isRespawning = false; // Reset state
-        respawnTimer = 0; // Reset state
-        asteroids = [];
-        bullets = [];
-        highScoreMessage.textContent = "";
-        document.getElementById('score-commentary').textContent = "Awaiting score analysis...";
-        
-        document.getElementById('tts-button').disabled = true;
-        document.getElementById('tts-text').textContent = "✨ Hear Your Fate (Loading Voice) ✨";
-        latestTtsText = "";
-        if (isSpeechSynthesisSupported) window.speechSynthesis.cancel();
-        
-        Object.keys(keys).forEach(k => keys[k] = false);
-
-        ship = new Ship();
-        for (let i = 0; i < 4; i++) {
-            spawnAsteroid();
-        }
-
-        scoreDisplay.textContent = `SCORE: ${score}`;
-        livesDisplay.textContent = `LIVES: ${lives}`;
-        overlay.style.display = 'none';
-
-        cancelAnimationFrame(gameLoopId);
-        gameLoopId = requestAnimationFrame(gameLoop);
-    }
-    
-    async function gameOver() {
-        isGameOver = true;
-        cancelAnimationFrame(gameLoopId);
-        
-        const finalScore = score;
-        const isNewHighScore = await saveHighScore(finalScore);
-
-        overlayTitle.textContent = "GAME OVER";
-        overlayScore.textContent = `Final Score: ${finalScore.toLocaleString()}`;
-        
-        if (isNewHighScore) {
-            highScoreMessage.textContent = "NEW HIGH SCORE RECORDED!";
-        } else if (finalScore > 0) {
-            highScoreMessage.textContent = "Score saved.";
-        } else {
-            highScoreMessage.textContent = "Zero score was not saved.";
-        }
-        
-        generateScoreCommentary(finalScore);
-        
-        overlay.style.display = 'flex';
-        drawGame();
-    }
-
-
-    // --- Input Handling (Unchanged) ---
-    document.addEventListener('keydown', (e) => {
-        const key = e.key;
-        if (keys.hasOwnProperty(key)) {
-            keys[key] = true;
-            if (key === ' ' || key.startsWith('Arrow')) { e.preventDefault(); }
-        }
-    });
-
-    document.addEventListener('keyup', (e) => {
-        const key = e.key;
-        if (keys.hasOwnProperty(key)) { keys[key] = false; }
-    });
-    
-    function setKey(action, state) {
-        // Prevent key input when respawning
-        if (isRespawning && state) return; 
-
-        switch (action) {
-            case 'thrust': keys['w'] = keys['ArrowUp'] = state; break;
-            case 'left': keys['a'] = keys['ArrowLeft'] = state; break;
-            case 'right': keys['d'] = keys['ArrowRight'] = state; break;
-            case 'fire': keys['fire'] = state; break;
-        }
-    }
-
-    document.querySelectorAll('.dir-controls .control-button').forEach(button => {
-        const action = button.getAttribute('data-action');
-        ['mousedown', 'touchstart'].forEach(event => {
-            button.addEventListener(event, (e) => {
-                e.preventDefault(); if (!isGameOver) setKey(action, true);
-            });
-        });
-        ['mouseup', 'touchend', 'mouseleave'].forEach(event => {
-            button.addEventListener(event, (e) => {
-                e.preventDefault(); setKey(action, false);
-            });
-        });
-    });
-
-    const fireButton = document.getElementById('fire-button');
-    ['mousedown', 'touchstart'].forEach(event => {
-        fireButton.addEventListener(event, (e) => { e.preventDefault(); if (!isGameOver) setKey('fire', true); });
-    });
-    ['mouseup', 'touchend', 'mouseleave'].forEach(event => {
-        fireButton.addEventListener(event, (e) => { e.preventDefault(); setKey('fire', false); });
-    });
-
-
-    // --- Initialization ---
-
-    window.addEventListener('resize', resizeCanvas);
-    resizeCanvas();
-    setupFirebase();
-    
+    const objective = document.getElementById('objective');
+    const controls = document.getElementById('mobile-controls');
     const startButton = document.getElementById('start-button');
-    startButton.addEventListener('click', startGame); 
-    
-    const ttsButton = document.getElementById('tts-button');
-    ttsButton.addEventListener('click', playTTS);
+    const keys = new Set();
+    const cx = canvas.width / 2, cy = canvas.height / 2;
+    const mint = '#55ffcf', red = '#ff526c', silver = '#bbcbe5';
+    const stars = Array.from({length: 320}, () =>
+        [Math.random()*800, Math.random()*450, Math.random()*1.6 + .3]);
+    let rocks, player, bullets, angle, target, cooldown, shot, score, running, drag, notice;
+    let lastTime, frameId;
 
+    function reset() {
+        rocks = [[145,220,0,0], [588,87,23,15], [669,338,-21,13]].map(
+            ([x,y,vx,vy], id) => ({id, x,y,vx,vy, radius: 14, shape: createAsteroidShape(14), spin: 0})
+        );
+        player = rocks[0];
+        bullets = [];
+        angle = Math.PI;
+        target = player;
+        cooldown = 1.3;
+        shot = score = notice = 0;
+        running = false;
+        drag = null;
+        keys.clear();
+        updateHud();
+    }
 
-    overlayTitle.textContent = "COSMIC ASSAULT";
-    overlayScore.textContent = "Defend your sector from space rocks!";
-    document.getElementById('score-commentary').textContent = "Waiting for pilot...";
-    startButton.textContent = "START GAME";
-    overlay.style.display = 'flex';
+    function updateHud() {
+        livesDisplay.setAttribute('aria-label', rocks.length + ' asteroids left');
+        livesDisplay.innerHTML = [0,1,2].map(id => {
+            const color = player?.id === id ? mint : rocks.some(r => r.id === id) ? silver : '#34445b';
+            return `<svg viewBox="0 0 24 24" aria-hidden="true" stroke="${color}" stroke-width="2" fill="${color}" fill-opacity=".22">
+                <path d="M2 9L8 2L17 4L22 11L19 19L10 22L3 17Z M7 10L10 7L14 8 M15 16L18 13"/>
+            </svg>`;
+        }).join('');
+        objective.textContent = rocks.length > 1 ? 'DODGE THE SHOTS' : rocks.length ? 'RAM THE TRIANGLE' : 'GAME OVER';
+        scoreDisplay.textContent = 'SCORE ' + score;
+    }
 
+    function shoot(dt) {
+        cooldown -= dt;
+        // Lock the aim before firing so even a close approach can be dodged.
+        if (cooldown > .36) {
+            const dx = target.x-cx, dy = target.y-cy;
+            // Lead drifting rocks through the warning and flight time.
+            // Aim directly at the player so changing direction always works.
+            const lead = target === player ? 0 : .36 + (Math.hypot(dx,dy)-21)/290;
+            angle = Math.atan2(dy+target.vy*lead, dx+target.vx*lead);
+        }
+        if (cooldown > 0) return;
+        const dx = Math.cos(angle), dy = Math.sin(angle);
+        bullets.push({x:cx+21*dx, y:cy+21*dy, vx:dx*290, vy:dy*290});
+        playLaserSound();
+        shot++;
+        const others = rocks.filter(r => r !== player);
+        target = shot % 3 === 2 && others.length ? others[Math.floor(shot/3) % others.length] : player;
+        cooldown = rocks.length === 1 ? .92 : 1.08;
+    }
+
+    function moveRock(r, dt) {
+        if (r === player) {
+            const held = (a,b) => Number(keys.has(a) || keys.has(b));
+            let dx = held('d','arrowright') - held('a','arrowleft');
+            let dy = held('s','arrowdown') - held('w','arrowup');
+            if (drag) {
+                dx = (drag.x-r.x)/28;
+                dy = (drag.y-r.y)/28;
+            }
+            const speed = 215 / Math.max(1, Math.hypot(dx,dy));
+            r.vx = speed*dx;
+            r.vy = speed*dy;
+        }
+        r.spin += dt;
+        r.x += r.vx*dt;
+        r.y += r.vy*dt;
+        for (const [axis,v,max] of [['x','vx',800],['y','vy',450]]) {
+            if (r[axis] < r.radius || r[axis] > max-r.radius) {
+                r[axis] = Math.max(r.radius, Math.min(max-r.radius,r[axis]));
+                r[v] *= -1;
+            }
+        }
+        if (rocks.length > 1) {
+            const distance = Math.hypot(r.x-cx,r.y-cy);
+            if (distance < 46+r.radius) {
+                const nx = (r.x-cx)/distance, ny = (r.y-cy)/distance;
+                r.x = cx+nx*(46+r.radius);
+                r.y = cy+ny*(46+r.radius);
+                const inward = Math.min(0,r.vx*nx+r.vy*ny);
+                r.vx -= 2*inward*nx;
+                r.vy -= 2*inward*ny;
+            }
+        }
+    }
+
+    function destroy(r) {
+        playExplosionSound();
+        rocks.splice(rocks.indexOf(r),1);
+        if (r === player) {
+            player = rocks[0];
+            drag = null;
+            notice = 1.2;
+            bullets = [];
+            cooldown = 1.4;
+            target = player;
+        } else {
+            score += 100;
+            if (target === r) target = player;
+        }
+        updateHud();
+        if (!player) finish(false);
+    }
+
+    const triangle = [[24,0],[-16,17],[-16,-17]];
+    function touchesShip() {
+        const dx = player.x-cx, dy = player.y-cy;
+        const x = dx*Math.cos(angle)+dy*Math.sin(angle);
+        const y = dy*Math.cos(angle)-dx*Math.sin(angle);
+        if (x >= -16 && Math.abs(y) <= (24-x)*17/40) return true;
+        return triangle.some(([ax,ay],i) => {
+            const [bx,by] = triangle[(i+1)%3];
+            const u = bx-ax, v = by-ay;
+            const t = Math.max(0, Math.min(1, ((x-ax)*u+(y-ay)*v)/(u*u+v*v)));
+            return Math.hypot(x-ax-t*u,y-ay-t*v) <= player.radius;
+        });
+    }
+
+    function update(dt) {
+        notice -= dt;
+        for (const r of rocks) moveRock(r,dt);
+        shoot(dt);
+        for (let i=bullets.length-1; i>=0; i--) {
+            const b = bullets[i];
+            b.x += b.vx*dt;
+            b.y += b.vy*dt;
+            const hit = rocks.find(r => Math.hypot(b.x-r.x,b.y-r.y) <= r.radius+3);
+            if (hit || b.x<0 || b.x>800 || b.y<0 || b.y>450) bullets.splice(i,1);
+            if (hit) {
+                destroy(hit);
+                if (!player) return;
+            }
+        }
+        if (rocks.length === 1 && touchesShip()) finish(true);
+    }
+
+    function polygon(points, color, fill) {
+        ctx.beginPath();
+        for (const [x,y] of points) ctx.lineTo(x,y);
+        ctx.closePath();
+        ctx.fillStyle = fill;
+        ctx.fill();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+    }
+
+    function ring(x,y,r,color) {
+        ctx.beginPath();
+        ctx.arc(x,y,r,0,Math.PI*2);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+    }
+
+    function draw() {
+        const sky = ctx.createRadialGradient(cx,cy,5,cx,cy,440);
+        sky.addColorStop(0,'#182448');
+        sky.addColorStop(1,'#050a19');
+        ctx.fillStyle = sky;
+        ctx.fillRect(0,0,800,450);
+        ctx.fillStyle = '#bbdbff99';
+        for (const [x,y,s] of stars) ctx.fillRect(x,y,s,s);
+        for (const radius of [110,180,250,320]) ring(cx,cy,radius,'#8fcfff12');
+        if (rocks.length > 1) ring(cx,cy,46,'#ff758a99');
+        ctx.save();
+        ctx.translate(cx,cy);
+        ctx.rotate(angle);
+        if (running && cooldown <= .36) {
+            ctx.setLineDash([7,6]);
+            ctx.strokeStyle = '#ff8599cc';
+            ctx.beginPath();
+            ctx.moveTo(24,0);
+            ctx.lineTo(500,0);
+            ctx.stroke();
+            ctx.setLineDash([]);
+        }
+        ctx.shadowColor = red;
+        ctx.shadowBlur = 14;
+        polygon(triangle,red,'#731c40');
+        polygon([[10,0],[-8,6],[-8,-6]],'#ffe3eb',red);
+        ctx.restore();
+        ctx.textAlign = 'center';
+        ctx.font = 'bold 16px monospace';
+        for (const r of rocks) {
+            const active = player === r;
+            const color = active ? mint : silver;
+            ctx.save();
+            ctx.translate(r.x,r.y);
+            ctx.rotate(r.spin);
+            if (active) {
+                ctx.shadowColor = mint;
+                ctx.shadowBlur = 12;
+                ring(0,0,22,'#55ffcf99');
+            }
+            polygon(r.shape,color,active ? '#13675e' : '#394963');
+            ring(-4,-3,3,color);
+            ring(5,4,2,color);
+            ctx.restore();
+            if (active && (!running || notice>0)) {
+                ctx.fillStyle = mint;
+                ctx.fillText('YOU',r.x,r.y<42?r.y+39:r.y-30);
+            }
+        }
+        ctx.save();
+        ctx.shadowColor = red;
+        ctx.shadowBlur = 10;
+        ctx.lineCap = 'round';
+        for (const b of bullets) {
+            ctx.beginPath();
+            ctx.moveTo(b.x,b.y);
+            ctx.lineTo(b.x-b.vx*.045,b.y-b.vy*.045);
+            ctx.strokeStyle = red;
+            ctx.lineWidth = 6;
+            ctx.stroke();
+            ctx.strokeStyle = '#fff4be';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+        }
+        ctx.restore();
+    }
+
+    function loop(now) {
+        let remaining = Math.min(.05, (now-lastTime)/1000);
+        lastTime = now;
+        while (remaining > 0 && running) {
+            const dt = Math.min(remaining,1/120);
+            update(dt);
+            remaining -= dt;
+        }
+        draw();
+        if (running) frameId = requestAnimationFrame(loop);
+    }
+
+    function startGame() {
+        audioContext?.resume().catch(console.warn);
+        if (isSpeechSynthesisSupported) speechSynthesis.cancel();
+        reset();
+        running = true;
+        overlay.hidden = true;
+        controls.hidden = false;
+        lastTime = performance.now();
+        frameId = requestAnimationFrame(loop);
+    }
+
+    function finish(won) {
+        running = false;
+        cancelAnimationFrame(frameId);
+        if (won) {
+            playShipExplosionSound();
+            score += 500;
+            updateHud();
+            objective.textContent = 'SHIP DESTROYED';
+        }
+        overlayTitle.textContent = won ? 'DIRECT HIT — YOU WIN' : 'GAME OVER';
+        overlayScore.textContent = 'Final score: ' + score;
+        startButton.textContent = 'PLAY AGAIN';
+        controls.hidden = true;
+        overlay.hidden = false;
+        highScoreMessage.textContent = '';
+        saveHighScore(score).then(saved => {
+            if (saved && !running) highScoreMessage.textContent = 'NEW HIGH SCORE RECORDED!';
+        });
+        if (GEMINI_API_KEY) {
+            document.getElementById('gemini-output').hidden = false;
+            document.getElementById('tts-button').disabled = true;
+            generateScoreCommentary(score);
+        }
+    }
+
+    window.addEventListener('keydown', e => {
+        const key = e.key.toLowerCase();
+        if (running && ['w','a','s','d','arrowup','arrowleft','arrowdown','arrowright'].includes(key)) {
+            e.preventDefault();
+            keys.add(key);
+        }
+    });
+    window.addEventListener('keyup', e => keys.delete(e.key.toLowerCase()));
+    window.addEventListener('blur', () => { keys.clear(); drag = null; });
+    for (const button of controls.querySelectorAll('button')) {
+        button.onpointerdown = e => {
+            button.setPointerCapture(e.pointerId);
+            keys.add(button.dataset.key);
+        };
+        button.onlostpointercapture = () => keys.delete(button.dataset.key);
+    }
+    function steer(e) {
+        const rect = canvas.getBoundingClientRect();
+        drag = {x:(e.clientX-rect.left)*800/rect.width, y:(e.clientY-rect.top)*450/rect.height};
+    }
+    canvas.onpointerdown = e => {
+        if (!running) return;
+        canvas.setPointerCapture(e.pointerId);
+        steer(e);
+    };
+    canvas.onpointermove = e => { if (canvas.hasPointerCapture(e.pointerId)) steer(e); };
+    canvas.onlostpointercapture = () => drag = null;
+    startButton.onclick = startGame;
+    document.getElementById('gemini-output').hidden = true;
+    document.getElementById('tts-button').onclick = playTTS;
+    setupFirebase().catch(console.warn);
+    reset();
+    draw();
 </script>
+</body>
+</html>
