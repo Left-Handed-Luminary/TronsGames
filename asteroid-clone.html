@@ -91,6 +91,7 @@
     <h1>COSMIC <span>ASSAULT</span></h1>
     <div id="ui-stats">
         <span id="lives-display" role="img"></span>
+        <span id="level-display">LV 1</span>
         <span id="objective" aria-live="polite"></span>
         <span id="score-display">SCORE 0</span>
     </div>
@@ -103,7 +104,7 @@
     </div>
     <div id="overlay">
         <h2 id="overlay-title">You’re the mint asteroid</h2>
-        <p id="overlay-score">Dodge the ship’s shots. If hit, take over a surviving asteroid.<br>When only one remains, ram the triangle to win.</p>
+        <p id="overlay-score">Dodge the ship’s shots. If hit, take over a surviving asteroid.<br>Ram the triangle with your last asteroid to advance.<br>Each level brings three new asteroids and faster fire.</p>
         <button id="start-button">START GAME</button>
         <!-- Score Commentary and TTS -->
         <div id="gemini-output" class="mt-6 w-full max-w-sm text-center p-3 rounded-lg bg-[#333344] border border-[#ff4d6d55]">
@@ -547,9 +548,17 @@
     const stars = Array.from({length: 320}, () =>
         [Math.random()*800, Math.random()*450, Math.random()*1.6 + .3]);
     let rocks, player, bullets, angle, target, cooldown, shot, score, running, drag, notice;
-    let lastTime, frameId;
+    let lastTime, frameId, level;
 
     function reset() {
+        level = 1;
+        score = 0;
+        running = false;
+        keys.clear();
+        prepareLevel();
+    }
+
+    function prepareLevel() {
         rocks = [[145,220,0,0], [588,87,23,15], [669,338,-21,13]].map(
             ([x,y,vx,vy], id) => ({id, x,y,vx,vy, radius: 14, shape: createAsteroidShape(14), spin: 0})
         );
@@ -558,10 +567,9 @@
         angle = Math.PI;
         target = player;
         cooldown = 1.3;
-        shot = score = notice = 0;
-        running = false;
+        shot = 0;
+        notice = 1.3;
         drag = null;
-        keys.clear();
         updateHud();
     }
 
@@ -574,6 +582,7 @@
             </svg>`;
         }).join('');
         objective.textContent = rocks.length > 1 ? 'DODGE THE SHOTS' : rocks.length ? 'RAM THE TRIANGLE' : 'GAME OVER';
+        document.getElementById('level-display').textContent = 'LV ' + level;
         scoreDisplay.textContent = 'SCORE ' + score;
     }
 
@@ -594,7 +603,9 @@
         shot++;
         const others = rocks.filter(r => r !== player);
         target = shot % 3 === 2 && others.length ? others[Math.floor(shot/3) % others.length] : player;
-        cooldown = rocks.length === 1 ? .92 : 1.08;
+        // Keep time to track the target before the 0.36-second aim lock.
+        const initialInterval = rocks.length === 1 ? .92 : 1.08;
+        cooldown += .48 + (initialInterval - .48) * .92 ** (level - 1);
     }
 
     function moveRock(r, dt) {
@@ -647,7 +658,7 @@
             if (target === r) target = player;
         }
         updateHud();
-        if (!player) finish(false);
+        if (!player) gameOver();
     }
 
     const triangle = [[24,0],[-16,17],[-16,-17]];
@@ -679,7 +690,12 @@
                 if (!player) return;
             }
         }
-        if (rocks.length === 1 && touchesShip()) finish(true);
+        if (rocks.length === 1 && touchesShip()) {
+            playShipExplosionSound();
+            score += 500;
+            level++;
+            prepareLevel();
+        }
     }
 
     function polygon(points, color, fill) {
@@ -730,6 +746,10 @@
         ctx.restore();
         ctx.textAlign = 'center';
         ctx.font = 'bold 16px monospace';
+        if (running && level > 1 && shot === 0) {
+            ctx.fillStyle = mint;
+            ctx.fillText('LEVEL ' + level + '  •  FASTER FIRE', cx, cy - 82);
+        }
         for (const r of rocks) {
             const active = player === r;
             const color = active ? mint : silver;
@@ -791,17 +811,11 @@
         frameId = requestAnimationFrame(loop);
     }
 
-    function finish(won) {
+    function gameOver() {
         running = false;
         cancelAnimationFrame(frameId);
-        if (won) {
-            playShipExplosionSound();
-            score += 500;
-            updateHud();
-            objective.textContent = 'SHIP DESTROYED';
-        }
-        overlayTitle.textContent = won ? 'DIRECT HIT — YOU WIN' : 'GAME OVER';
-        overlayScore.textContent = 'Final score: ' + score;
+        overlayTitle.textContent = 'GAME OVER';
+        overlayScore.textContent = 'Level ' + level + ' · Final score: ' + score;
         startButton.textContent = 'PLAY AGAIN';
         controls.hidden = true;
         overlay.hidden = false;

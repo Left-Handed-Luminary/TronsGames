@@ -31,9 +31,25 @@ try {
         player.x = cx-15;
         player.y = cy;
         update(.005);
-        const won = !running && overlayTitle.textContent.includes('WIN');
+        const advanced = running && level === 2 && score === 600 && rocks.length === 3 &&
+            !rocks.includes(reserve) && player === rocks[0] && !bullets.length && shot === 0;
+        function interval() {
+            cooldown = .001;
+            shoot(.001);
+            return cooldown;
+        }
+        const faster = interval() < 1.08;
+        hit(rocks[1]);
+        hit(rocks[1]);
+        const fasterFinal = interval() < .92;
+        player.x = cx;
+        player.y = cy;
+        update(.005);
+        const continued = level === 3 && score === 1300 && !bullets.length && rocks.length === 3;
         startGame();
-        const restarted = rocks.length === 3 && !bullets.length && score === 0;
+        const restarted = level === 1 && interval() === 1.08 && (bullets.length === 1);
+        startGame();
+        const clean = rocks.length === 3 && !bullets.length && score === 0;
         hit(player);
         hit(player);
         player.x = cx-15;
@@ -42,9 +58,10 @@ try {
         const lost = !running && rocks.length === 0 && overlayTitle.textContent === 'GAME OVER';
         startGame();
         for (let i=0; running && i<3600; i++) update(1/60);
-        return {shielded,takeover,last,won,restarted,lost, idleDefeat:!running && !rocks.length};
+        return {shielded,takeover,last,advanced,faster,fasterFinal,continued,clean,restarted,lost, idleDefeat:!running && !rocks.length};
     });
-    assert.deepEqual(result, {shielded:true,takeover:true,last:'RAM THE TRIANGLE',won:true,
+    assert.deepEqual(result, {shielded:true,takeover:true,last:'RAM THE TRIANGLE',advanced:true,
+        faster:true,fasterFinal:true,continued:true,clean:true,
         restarted:true,lost:true,idleDefeat:true});
     // Circle the ship using real steering until it shoots both drifting rocks.
     assert.equal(await page.evaluate(() => {
