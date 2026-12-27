@@ -18,7 +18,11 @@
             display: flex; justify-content: space-between; align-items: center;
             font: bold clamp(11px,2.7vw,16px) monospace; margin-bottom: 8px;
         }
-        #lives-display { display: flex; gap: 5px }
+        #lives-display { display: flex; gap: 3px }
+        @media (max-width: 480px) {
+            #ui-stats { flex-wrap: wrap }
+            #objective { order: 1; width: 100%; margin-top: 6px }
+        }
         #lives-display svg { width: clamp(17px,4vw,25px) }
         #objective { color: #ffcb76 }
         #gameCanvas {
@@ -104,7 +108,7 @@
     </div>
     <div id="overlay">
         <h2 id="overlay-title">You’re the mint asteroid</h2>
-        <p id="overlay-score">Dodge the ship’s shots. If hit, take over a surviving asteroid.<br>Ram the triangle with your last asteroid to advance.<br>Each level brings three new asteroids and faster fire.</p>
+        <p id="overlay-score">Five playable asteroids per level. Cross any edge to wrap around.<br>Amber rocks split under fire and can’t be piloted.<br>Ram the unshielded ship with your last asteroid to advance.</p>
         <button id="start-button">START GAME</button>
         <!-- Score Commentary and TTS -->
         <div id="gemini-output" class="mt-6 w-full max-w-sm text-center p-3 rounded-lg bg-[#333344] border border-[#ff4d6d55]">
@@ -558,10 +562,20 @@
         prepareLevel();
     }
 
+    const starts = [[145,220,0,0], [588,87,23,15], [669,338,-21,13],
+                    [260,365,17,-18], [93,76,16,22]];
+    let debris;
+
+    function makeDebris(x,y,vx,vy,radius) {
+        return {x,y,vx,vy,radius,shape:createAsteroidShape(radius),spin:0};
+    }
+
     function prepareLevel() {
-        rocks = [[145,220,0,0], [588,87,23,15], [669,338,-21,13]].map(
+        rocks = starts.map(
             ([x,y,vx,vy], id) => ({id, x,y,vx,vy, radius: 14, shape: createAsteroidShape(14), spin: 0})
         );
+        debris = [makeDebris(275,98,-19,12,36), makeDebris(558,293,14,-17,38),
+                  makeDebris(101,356,18,11,32)];
         player = rocks[0];
         bullets = [];
         angle = Math.PI;
@@ -575,7 +589,7 @@
 
     function updateHud() {
         livesDisplay.setAttribute('aria-label', rocks.length + ' asteroids left');
-        livesDisplay.innerHTML = [0,1,2].map(id => {
+        livesDisplay.innerHTML = starts.map((_,id) => {
             const color = player?.id === id ? mint : rocks.some(r => r.id === id) ? silver : '#34445b';
             return `<svg viewBox="0 0 24 24" aria-hidden="true" stroke="${color}" stroke-width="2" fill="${color}" fill-opacity=".22">
                 <path d="M2 9L8 2L17 4L22 11L19 19L10 22L3 17Z M7 10L10 7L14 8 M15 16L18 13"/>
@@ -602,10 +616,22 @@
         playLaserSound();
         shot++;
         const others = rocks.filter(r => r !== player);
-        target = shot % 3 === 2 && others.length ? others[Math.floor(shot/3) % others.length] : player;
+        const large = debris.find(r => r.radius > 20);
+        target = shot % 3 === 1 && large ? large :
+                 shot % 3 === 2 && others.length ? others[Math.floor(shot/3) % others.length] : player;
         // Keep time to track the target before the 0.36-second aim lock.
         const initialInterval = rocks.length === 1 ? .92 : 1.08;
         cooldown += .48 + (initialInterval - .48) * .92 ** (level - 1);
+    }
+
+    function wrap(n, size) {
+        return (n % size + size) % size;
+    }
+
+    function hitsRock(b,r) {
+        // A rock crossing a seam can be hit on either visible side.
+        const dx = Math.abs(b.x-r.x), dy = Math.abs(b.y-r.y);
+        return Math.hypot(Math.min(dx,800-dx), Math.min(dy,450-dy)) <= r.radius+3;
     }
 
     function moveRock(r, dt) {
@@ -614,23 +640,17 @@
             let dx = held('d','arrowright') - held('a','arrowleft');
             let dy = held('s','arrowdown') - held('w','arrowup');
             if (drag) {
-                dx = (drag.x-r.x)/28;
-                dy = (drag.y-r.y)/28;
+                dx = drag.x < 10 ? -1 : drag.x > 790 ? 1 : (drag.x-r.x)/28;
+                dy = drag.y < 10 ? -1 : drag.y > 440 ? 1 : (drag.y-r.y)/28;
             }
             const speed = 215 / Math.max(1, Math.hypot(dx,dy));
             r.vx = speed*dx;
             r.vy = speed*dy;
         }
         r.spin += dt;
-        r.x += r.vx*dt;
-        r.y += r.vy*dt;
-        for (const [axis,v,max] of [['x','vx',800],['y','vy',450]]) {
-            if (r[axis] < r.radius || r[axis] > max-r.radius) {
-                r[axis] = Math.max(r.radius, Math.min(max-r.radius,r[axis]));
-                r[v] *= -1;
-            }
-        }
-        if (rocks.length > 1) {
+        r.x = wrap(r.x + r.vx*dt,800);
+        r.y = wrap(r.y + r.vy*dt,450);
+        if (rocks.length > 1 || r.id === undefined) {
             const distance = Math.hypot(r.x-cx,r.y-cy);
             if (distance < 46+r.radius) {
                 const nx = (r.x-cx)/distance, ny = (r.y-cy)/distance;
@@ -645,6 +665,19 @@
 
     function destroy(r) {
         playExplosionSound();
+        if (r.id === undefined) {
+            debris.splice(debris.indexOf(r),1);
+            if (target === r) target = player;
+            if (r.radius > 20) {
+                for (let i=0; i<3; i++) {
+                    const a = r.spin + i*2*Math.PI/3;
+                    const dx = Math.cos(a), dy = Math.sin(a);
+                    debris.push(makeDebris(wrap(r.x+17*dx,800),wrap(r.y+17*dy,450),
+                        r.vx+42*dx,r.vy+42*dy,12));
+                }
+            }
+            return;
+        }
         rocks.splice(rocks.indexOf(r),1);
         if (r === player) {
             player = rocks[0];
@@ -678,12 +711,13 @@
     function update(dt) {
         notice -= dt;
         for (const r of rocks) moveRock(r,dt);
+        for (const r of debris) moveRock(r,dt);
         shoot(dt);
         for (let i=bullets.length-1; i>=0; i--) {
             const b = bullets[i];
             b.x += b.vx*dt;
             b.y += b.vy*dt;
-            const hit = rocks.find(r => Math.hypot(b.x-r.x,b.y-r.y) <= r.radius+3);
+            const hit = debris.find(r => hitsRock(b,r)) || rocks.find(r => hitsRock(b,r));
             if (hit || b.x<0 || b.x>800 || b.y<0 || b.y>450) bullets.splice(i,1);
             if (hit) {
                 destroy(hit);
@@ -717,6 +751,69 @@
         ctx.stroke();
     }
 
+    function drawShield() {
+        ctx.save();
+        ctx.translate(cx,cy);
+        const glow = ctx.createRadialGradient(0,0,18,0,0,46);
+        glow.addColorStop(0,'#499bff08');
+        glow.addColorStop(1,'#56caff70');
+        ctx.shadowColor = '#48afff';
+        ctx.shadowBlur = 8;
+        ring(0,0,46,'#88ddff');
+        ctx.fillStyle = glow;
+        ctx.fill();
+        ctx.setLineDash([14,6]);
+        ring(0,0,42,'#b6eeff');
+        ctx.setLineDash([]);
+        // A raised crest inside the energy barrier leaves the turret visible.
+        ctx.beginPath();
+        ctx.moveTo(0,-37);
+        ctx.lineTo(32,-25);
+        ctx.bezierCurveTo(32,9,27,24,0,38);
+        ctx.bezierCurveTo(-27,24,-32,9,-32,-25);
+        ctx.closePath();
+        ctx.strokeStyle = '#b1eaff';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+        ctx.restore();
+    }
+
+    function drawRock(r) {
+        const active = player === r, amber = r.id === undefined;
+        const color = amber ? '#ffb564' : active ? mint : silver;
+        const margin = active ? 26 : r.radius*1.2;
+        const xs = [r.x], ys = [r.y];
+        if (r.x < margin || r.x > 800-margin) xs.push(r.x < margin ? r.x+800 : r.x-800);
+        if (r.y < margin || r.y > 450-margin) ys.push(r.y < margin ? r.y+450 : r.y-450);
+        for (const x of xs) for (const y of ys) {
+            ctx.save();
+            ctx.translate(x,y);
+            ctx.rotate(r.spin);
+            if (active) {
+                ctx.shadowColor = mint;
+                ctx.shadowBlur = 12;
+                ring(0,0,22,'#55ffcf99');
+            }
+            polygon(r.shape,color,amber ? '#643923' : active ? '#13675e' : '#394963');
+            const size = r.radius;
+            ring(-size*.32,-size*.24,size*.24,color);
+            ring(size*.35,size*.28,size*.14,color);
+            if (amber && size > 20) {
+                ctx.beginPath();
+                ctx.moveTo(size*.4,-size*.8);
+                ctx.lineTo(0,0);
+                ctx.lineTo(size*.08,size*.26);
+                ctx.lineTo(-size*.4,size*.75);
+                ctx.stroke();
+            }
+            ctx.restore();
+        }
+        if (active && (!running || notice>0)) {
+            ctx.fillStyle = mint;
+            ctx.fillText('YOU',Math.max(16,Math.min(784,r.x)),r.y<42?r.y+39:r.y-30);
+        }
+    }
+
     function draw() {
         const sky = ctx.createRadialGradient(cx,cy,5,cx,cy,440);
         sky.addColorStop(0,'#182448');
@@ -726,7 +823,7 @@
         ctx.fillStyle = '#bbdbff99';
         for (const [x,y,s] of stars) ctx.fillRect(x,y,s,s);
         for (const radius of [110,180,250,320]) ring(cx,cy,radius,'#8fcfff12');
-        if (rocks.length > 1) ring(cx,cy,46,'#ff758a99');
+        if (rocks.length > 1) drawShield();
         ctx.save();
         ctx.translate(cx,cy);
         ctx.rotate(angle);
@@ -750,26 +847,9 @@
             ctx.fillStyle = mint;
             ctx.fillText('LEVEL ' + level + '  •  FASTER FIRE', cx, cy - 82);
         }
-        for (const r of rocks) {
-            const active = player === r;
-            const color = active ? mint : silver;
-            ctx.save();
-            ctx.translate(r.x,r.y);
-            ctx.rotate(r.spin);
-            if (active) {
-                ctx.shadowColor = mint;
-                ctx.shadowBlur = 12;
-                ring(0,0,22,'#55ffcf99');
-            }
-            polygon(r.shape,color,active ? '#13675e' : '#394963');
-            ring(-4,-3,3,color);
-            ring(5,4,2,color);
-            ctx.restore();
-            if (active && (!running || notice>0)) {
-                ctx.fillStyle = mint;
-                ctx.fillText('YOU',r.x,r.y<42?r.y+39:r.y-30);
-            }
-        }
+        debris.forEach(drawRock);
+        for (const r of rocks) if (r !== player) drawRock(r);
+        if (player) drawRock(player);
         ctx.save();
         ctx.shadowColor = red;
         ctx.shadowBlur = 10;
