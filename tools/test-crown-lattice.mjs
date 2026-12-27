@@ -201,3 +201,70 @@ test('hint returns null once solved', () => {
   const p = L.parsePuzzle(tiny);
   assert.equal(L.hint(p, solvedBoard(p)), null);
 });
+
+test('100 distinct boards ordered by deduction tier, then size', () => {
+  assert.equal(pack.puzzles.length, 100);
+  assert.equal(new Set(pack.puzzles.map(p => p.regions.join())).size, 100);
+  let previous = 0;
+  for (const p of pack.puzzles) {
+    const rank = Object.values(TIER_NAMES).indexOf(p.difficulty) * 100 + p.size;
+    assert.ok(rank >= previous, p.name);
+    previous = rank;
+  }
+});
+
+// Run the shipped controls with a minimal DOM and in-memory browser save.
+function startGame(save) {
+  const element = () => ({
+    children: [], dataset: {}, style: { setProperty() {} }, classList: { add() {}, toggle() {} },
+    appendChild(child) { this.children.push(child); }, replaceChildren() { this.children = []; },
+    focus() {}, setAttribute() {}, addEventListener(type, fn) { this[type] = fn; },
+  });
+  const nodes = {};
+  const get = selector => nodes[selector] ??= element();
+  get('#crown-puzzles').textContent = JSON.stringify(pack);
+  const document = { querySelector: get, querySelectorAll: () => [], createElement: element, addEventListener() {} };
+  const storage = { getItem: () => JSON.stringify(save.data), setItem: (_, value) => { save.data = JSON.parse(value); } };
+  const self = { CrownLogic: L };
+  new Function('self', 'document', 'localStorage', 'setInterval', scripts[1])(self, document, storage, () => 0);
+  return { ...self.CrownGame, get };
+}
+
+test('only wins unlock the next puzzle, with permanent replay through the finale', () => {
+  const save = {};
+  const { state, get, loadPuzzle, tap, reset } = startGame(save);
+  for (let i = 0; i < 100; i++) {
+    assert.equal(state.idx, i);
+    assert.equal(get('#next').disabled, true);
+    loadPuzzle(i + 1);
+    get('#next').click();
+    assert.equal(state.idx, i);
+    state.p.solution.forEach((c, r) => tap(r * state.p.n + c, 'queen'));
+    assert.ok(state.won);
+    assert.equal(get('#next').disabled, i === 99);
+    get('#win-next').click();
+  }
+  assert.equal(state.idx, 0);
+  assert.equal(get('#progress').textContent, '100 / 100 solved');
+  loadPuzzle(99);
+  reset();
+  assert.equal(startGame(save).state.idx, 99);
+});
+
+test('legacy wins stay playable without unlocking gaps or trusting a skipped index', () => {
+  const save = { data: { idx: 9, best: { 'cl-01': 0, 'cl-10': 10000 } } };
+  const { state, get, puzzles } = startGame(save);
+  assert.equal(state.idx, 1);
+  const picker = get('#choose');
+  const pick = i => { picker.selectedIndex = i; picker.change({ target: picker }); };
+  assert.ok(picker.children[2].disabled);
+  pick(2);
+  assert.equal(state.idx, 1);
+  pick(puzzles.findIndex(p => p.id === 'cl-10'));
+  assert.equal(state.p.id, 'cl-10');
+  get('#prev').click();
+  assert.equal(state.p.id, 'cl-10');
+  pick(0);
+  get('#next').click();
+  assert.equal(state.idx, 1);
+});

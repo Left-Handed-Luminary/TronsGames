@@ -204,6 +204,7 @@ function* combos(list, k, start = 0, acc = []) {
 export const TIER_NAMES = { 1: 'Easy', 2: 'Medium', 3: 'Hard', 4: 'Expert' };
 
 // ---------------------------------------------------------------- pack
+// Generate the original ten first to preserve their boards and best-time IDs.
 const DEFAULT_PACK = [
   { size: 5, tier: 1, name: 'First Light' },
   { size: 6, tier: 1, name: 'Quiet Court' },
@@ -216,6 +217,20 @@ const DEFAULT_PACK = [
   { size: 9, tier: 4, name: 'Starfall Court' },
   { size: 10, tier: 3, name: 'Iron Orchard' },
 ];
+
+const colors = ['Amber', 'Silver', 'Jade', 'Ruby', 'Pearl', 'Coral', 'Opal', 'Ivory', 'Golden', 'Crystal'];
+const places = ['Gate', 'Brook', 'Bridge', 'Grove', 'Hall', 'Tower', 'Palace', 'Spire', 'Summit'];
+for (const [size, tier, count] of [
+  [5, 1, 10], [6, 1, 13],
+  [6, 2, 8], [7, 2, 11], [8, 2, 8],
+  [7, 3, 5], [8, 3, 9], [9, 3, 9], [10, 3, 3],
+  [9, 4, 7], [10, 4, 7],
+]) {
+  for (let i = 0; i < count; i++) {
+    const k = DEFAULT_PACK.length - 10;
+    DEFAULT_PACK.push({ size, tier, name: colors[k % 10] + ' ' + places[Math.floor(k / 10)] });
+  }
+}
 
 /** Is region g still one piece if cell `skip` leaves it? */
 function connectedWithout(n, reg, g, skip) {
@@ -283,8 +298,12 @@ function main() {
   }
   const seed = Number(flag('--seed', 7));
   const rnd = mulberry32(seed);
+  const layouts = new Set();
   const puzzles = DEFAULT_PACK.map((slot, k) => {
-    const { raw, tries } = generate(slot, rnd);
+    let result;
+    do { result = generate(slot, rnd); } while (layouts.has(result.raw.regions.join()));
+    const { raw, tries } = result;
+    layouts.add(raw.regions.join());
     const errs = L.validatePuzzle(raw);
     if (errs.length) throw new Error(`${slot.name}: ${errs.join('; ')}`);
     console.error(`${slot.name.padEnd(16)} ${slot.size}x${slot.size} ${TIER_NAMES[slot.tier].padEnd(6)} (${tries} tries)`);
@@ -293,6 +312,8 @@ function main() {
       size: raw.size, regions: raw.regions, solution: raw.solution,
     };
   });
+  const tiers = Object.values(TIER_NAMES);
+  puzzles.sort((a, b) => tiers.indexOf(a.difficulty) - tiers.indexOf(b.difficulty) || a.size - b.size);
   const lines = puzzles.map((p) => '  ' + JSON.stringify(p));
   const json = `{"schemaVersion":1,"generator":{"seed":${seed},"createdWith":"tools/generate-crown-lattice.mjs"},"puzzles":[\n${lines.join(',\n')}\n]}`;
   if (args.includes('--print')) { console.log(json); return; }

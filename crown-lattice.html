@@ -153,6 +153,9 @@
   .mode button[aria-pressed="true"] { background: #2b3550; color: #fff; box-shadow: inset 0 -3px 0 var(--focus); }
   .mode button:focus-visible { outline-offset: -3px; }
   .mode svg, .btn-row svg { width: 18px; height: 18px; }
+  #choose { width: 100%; margin-bottom: 10px; padding: 9px; font: inherit; color: var(--ink);
+    background: var(--panel-2); border: 1px solid var(--line); border-radius: 9px; color-scheme: dark; }
+  #progress { float: right; letter-spacing: normal; color: #86efac; }
   .nav { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: center; text-align: center; }
   .nav .which { font-variant-numeric: tabular-nums; color: var(--ink-soft); font-size: .9rem; }
   .nav .which strong { display: block; color: var(--ink); font-size: 1rem; }
@@ -247,7 +250,8 @@
     </div>
 
     <div class="panel">
-      <h2>Puzzle</h2>
+      <h2><label for="choose">Puzzle</label> <span id="progress"></span></h2>
+      <select id="choose"></select>
       <div class="nav">
         <button type="button" id="prev" aria-label="Previous puzzle">&#8249; Prev</button>
         <div class="which"><strong id="puzzle-index">1 / 1</strong><span id="best">No best time yet</span></div>
@@ -500,15 +504,105 @@
 <script type="application/json" id="crown-puzzles">
 {"schemaVersion":1,"generator":{"seed":7,"createdWith":"tools/generate-crown-lattice.mjs"},"puzzles":[
   {"id":"cl-01","name":"First Light","difficulty":"Easy","size":5,"regions":["ABBBB","ACBDB","AAADB","AAEEE","EEEEE"],"solution":[4,1,3,0,2]},
+  {"id":"cl-11","name":"Amber Gate","difficulty":"Easy","size":5,"regions":["AABBB","AACBB","AAADD","ADDDD","EEDDD"],"solution":[4,2,0,3,1]},
+  {"id":"cl-12","name":"Silver Gate","difficulty":"Easy","size":5,"regions":["AABBB","ACCBB","ACCCB","ADDBB","DDDEB"],"solution":[0,2,4,1,3]},
+  {"id":"cl-13","name":"Jade Gate","difficulty":"Easy","size":5,"regions":["ABCCC","AAACC","ADDEE","ADEEE","ADEEE"],"solution":[1,4,2,0,3]},
+  {"id":"cl-14","name":"Ruby Gate","difficulty":"Easy","size":5,"regions":["AABBB","ABBBB","CDCCE","CCCEE","CCCEE"],"solution":[0,3,1,4,2]},
+  {"id":"cl-15","name":"Pearl Gate","difficulty":"Easy","size":5,"regions":["AAABB","AAABB","CCCDB","CCEEE","EEEEE"],"solution":[4,1,3,0,2]},
+  {"id":"cl-16","name":"Coral Gate","difficulty":"Easy","size":5,"regions":["ABBCC","ABBCD","ABECC","ACCCC","AACCC"],"solution":[1,4,2,0,3]},
+  {"id":"cl-17","name":"Opal Gate","difficulty":"Easy","size":5,"regions":["AABBB","AAABB","CCDDE","CCDDC","CCCCC"],"solution":[3,1,4,2,0]},
+  {"id":"cl-18","name":"Ivory Gate","difficulty":"Easy","size":5,"regions":["ABBCD","AEBCC","AECCC","AECCC","EEECC"],"solution":[4,2,0,3,1]},
+  {"id":"cl-19","name":"Golden Gate","difficulty":"Easy","size":5,"regions":["AAAAA","AAABB","ACDDB","CCCDE","CDDDD"],"solution":[0,3,1,4,2]},
+  {"id":"cl-20","name":"Crystal Gate","difficulty":"Easy","size":5,"regions":["AAAAA","BAACD","BAEDD","EEEED","EEDDD"],"solution":[1,3,0,2,4]},
   {"id":"cl-02","name":"Quiet Court","difficulty":"Easy","size":6,"regions":["AAABBB","AAABCC","AACCCC","DDDCEC","DDDDDD","DDDFFD"],"solution":[5,0,2,4,1,3]},
+  {"id":"cl-21","name":"Amber Brook","difficulty":"Easy","size":6,"regions":["ABBCCC","DBBBBC","DBBBEE","DDDEEE","DDDEEE","DDFEEE"],"solution":[0,5,3,1,4,2]},
+  {"id":"cl-22","name":"Silver Brook","difficulty":"Easy","size":6,"regions":["AAAABC","ADAACC","ADDCCC","EDDDCC","FFFDDC","FFFFFF"],"solution":[4,2,5,0,3,1]},
+  {"id":"cl-23","name":"Jade Brook","difficulty":"Easy","size":6,"regions":["AAABBB","AAAABB","CCAAAD","CCCEFF","CCEEEF","CCEEFF"],"solution":[3,1,5,0,2,4]},
+  {"id":"cl-24","name":"Ruby Brook","difficulty":"Easy","size":6,"regions":["AAABBB","AAAABB","ACCABB","CCDDDD","CEEDDD","FEEDDD"],"solution":[5,3,1,4,2,0]},
+  {"id":"cl-25","name":"Pearl Brook","difficulty":"Easy","size":6,"regions":["AAAAAA","BACCAA","BBBCCC","BBBDDD","EEEDDD","FEEEED"],"solution":[5,3,1,4,2,0]},
+  {"id":"cl-26","name":"Coral Brook","difficulty":"Easy","size":6,"regions":["AAABBC","AABBBD","AAABBD","AEFFFD","EEFFDD","FFFFFD"],"solution":[5,0,3,1,4,2]},
+  {"id":"cl-27","name":"Opal Brook","difficulty":"Easy","size":6,"regions":["ABBBBC","ABBBDD","AEBBDD","AAFBDD","AAFBDD","FFFFFD"],"solution":[5,3,1,4,0,2]},
+  {"id":"cl-28","name":"Ivory Brook","difficulty":"Easy","size":6,"regions":["AAAAAB","AAAAAA","AACCCC","DDDEEE","DDDEEE","DDDFEE"],"solution":[5,0,2,4,1,3]},
+  {"id":"cl-29","name":"Golden Brook","difficulty":"Easy","size":6,"regions":["ABCCCC","ACCCCC","AACCDC","AAACDD","AAEEED","AEEEFD"],"solution":[1,3,0,5,2,4]},
+  {"id":"cl-30","name":"Crystal Brook","difficulty":"Easy","size":6,"regions":["AABCCC","AAACCC","DDAECC","DDEEEE","DDDEEE","DDDEFE"],"solution":[2,0,5,3,1,4]},
+  {"id":"cl-31","name":"Amber Bridge","difficulty":"Easy","size":6,"regions":["AAAAAB","CAAAAB","AAADDD","EEFFDD","EEFFDD","EEFFFD"],"solution":[5,0,2,4,1,3]},
+  {"id":"cl-32","name":"Silver Bridge","difficulty":"Easy","size":6,"regions":["AABBBC","AABBBB","AAAADD","EAADDD","EEFDDD","EEEDDD"],"solution":[5,3,1,4,2,0]},
+  {"id":"cl-33","name":"Jade Bridge","difficulty":"Easy","size":6,"regions":["AABBBB","AACBBB","DECCBB","DCCCBF","DDDDDF","DDDDDF"],"solution":[0,4,1,3,5,2]},
   {"id":"cl-03","name":"Velvet Steps","difficulty":"Medium","size":6,"regions":["AAABBB","AACBBB","DDBBBB","DDDEEE","DDDEFE","DDDEFE"],"solution":[0,2,5,3,1,4]},
+  {"id":"cl-34","name":"Ruby Bridge","difficulty":"Medium","size":6,"regions":["AAAAAA","AAABBB","CDAABB","CDDEEE","DDEEFE","DDDDFE"],"solution":[2,5,0,3,1,4]},
+  {"id":"cl-35","name":"Pearl Bridge","difficulty":"Medium","size":6,"regions":["AABCCC","AABBCC","AADDCC","AAAECC","AAEEFC","AEEEEE"],"solution":[2,5,3,0,4,1]},
+  {"id":"cl-36","name":"Coral Bridge","difficulty":"Medium","size":6,"regions":["AAABBB","CADDBB","AAADDB","EEADDB","EEAFDD","EFFFDD"],"solution":[5,0,2,4,1,3]},
+  {"id":"cl-37","name":"Opal Bridge","difficulty":"Medium","size":6,"regions":["ABBBCC","AAAACC","DDACCC","DDDDDC","DEDDDD","EEFFFF"],"solution":[2,0,5,3,1,4]},
+  {"id":"cl-38","name":"Ivory Bridge","difficulty":"Medium","size":6,"regions":["AAAAAA","ABAAAC","BBAADE","FBADDE","FBFEEE","FFFFEE"],"solution":[2,5,1,3,0,4]},
+  {"id":"cl-39","name":"Golden Bridge","difficulty":"Medium","size":6,"regions":["ABBBBB","ACDDDB","ACDDDE","CCFFFE","CFFFEE","FFEEEE"],"solution":[2,0,4,1,3,5]},
+  {"id":"cl-40","name":"Crystal Bridge","difficulty":"Medium","size":6,"regions":["ABBBBC","AABBBC","DDBBCC","EDEFCC","EEEFFC","EEFFFC"],"solution":[0,3,1,5,2,4]},
+  {"id":"cl-41","name":"Amber Grove","difficulty":"Medium","size":6,"regions":["AABBBB","BBBBCB","BDBBCC","EEEECC","FEFEEC","FFFEEC"],"solution":[0,3,1,5,2,4]},
   {"id":"cl-04","name":"Lantern Row","difficulty":"Medium","size":7,"regions":["AAAAAAA","BBCAAAA","BBCADDD","CCCEEED","CCCCFEF","CCCCFFF","CGCCFFF"],"solution":[3,0,6,4,2,5,1]},
-  {"id":"cl-05","name":"Glass Garden","difficulty":"Hard","size":7,"regions":["ABBBCCC","ADBBCCC","ADBCCEE","AAFCEEE","FAFGEEE","FFFGGGE","FFFGGGE"],"solution":[3,1,4,0,6,2,5]},
+  {"id":"cl-42","name":"Silver Grove","difficulty":"Medium","size":7,"regions":["AABBBBB","AAABBBC","AABBBBB","DEBBBBF","DEEBBFF","DEEEGGF","DEEGGGG"],"solution":[1,6,3,0,5,2,4]},
+  {"id":"cl-43","name":"Jade Grove","difficulty":"Medium","size":7,"regions":["AAAABBB","CCAAABB","CDAEFBB","DDDFFFB","DDDFFFF","DDDFGGF","DDDDGGG"],"solution":[2,0,3,6,4,1,5]},
+  {"id":"cl-44","name":"Ruby Grove","difficulty":"Medium","size":7,"regions":["AABBBBB","AAAACBD","EACCCBD","FFCCCBD","FCCCDDD","FCFFFDD","FFFGGDD"],"solution":[1,5,0,3,6,2,4]},
+  {"id":"cl-45","name":"Pearl Grove","difficulty":"Medium","size":7,"regions":["ABBBBBC","AABBCCC","AABBBCC","DEECCCC","DEEEFFG","EEEEFFF","EEFFFFF"],"solution":[3,1,5,0,6,2,4]},
+  {"id":"cl-46","name":"Coral Grove","difficulty":"Medium","size":7,"regions":["AABCCCC","DBBBBCE","DBFBBEE","DFFFBEE","DFFFEEG","DFGGGGG","FFGGGGG"],"solution":[1,5,3,6,2,0,4]},
+  {"id":"cl-47","name":"Opal Grove","difficulty":"Medium","size":7,"regions":["AAAAABB","CAAAAAB","CDABBBB","DDDDBEE","DDEEEEE","DDEFEEE","DFFFEEG"],"solution":[2,0,4,1,5,3,6]},
+  {"id":"cl-48","name":"Ivory Grove","difficulty":"Medium","size":7,"regions":["AABBBBB","ABBBBBB","AACCBDD","CACDDDD","CCCCDDE","CCFGGEE","CCGGGGE"],"solution":[1,3,5,0,6,2,4]},
+  {"id":"cl-49","name":"Golden Grove","difficulty":"Medium","size":7,"regions":["ABBBBCC","AABBBCD","ABBCCCC","ECCCCCC","ECCCCFF","EEGGGFF","EEEEFFF"],"solution":[4,6,0,2,5,3,1]},
+  {"id":"cl-50","name":"Crystal Grove","difficulty":"Medium","size":7,"regions":["AAABBBC","DAAACCC","DAAACCC","DDDAECC","FFFEECC","FFFFEEC","GFFFEEC"],"solution":[5,3,6,1,4,2,0]},
+  {"id":"cl-51","name":"Amber Hall","difficulty":"Medium","size":7,"regions":["AABCCCC","AABCCCD","AEBBCDD","AECCCCC","FFCCCGG","FFFGCGG","FFFGGGG"],"solution":[0,6,3,1,4,2,5]},
+  {"id":"cl-52","name":"Silver Hall","difficulty":"Medium","size":7,"regions":["AAABBCC","DDABBCC","EEBBBCC","EEEBCCC","EFEBFCC","EFFFFGC","FFFFFGC"],"solution":[2,0,4,1,6,3,5]},
   {"id":"cl-06","name":"Midnight Ward","difficulty":"Medium","size":8,"regions":["AABBBCDC","AAABBCCC","AAABCCCC","AAEEEECC","AAFFEEGC","FFFFFFGC","HFFFFFGG","FFFFFFFG"],"solution":[6,3,5,1,4,2,0,7]},
+  {"id":"cl-53","name":"Jade Hall","difficulty":"Medium","size":8,"regions":["AABBBCBB","AAABBBBB","ADEBFBGB","ADEBFBGG","DDEEFFGG","DHEFFGGG","DHEFFFFG","DHHFFFFG"],"solution":[5,0,7,1,3,6,4,2]},
+  {"id":"cl-54","name":"Ruby Hall","difficulty":"Medium","size":8,"regions":["AAAAAAAA","BBCAAAAA","CCCAAAAA","CCCAAAAD","CCEFFFFD","GEEEHHFD","GGEHHEDD","GGEEEEDD"],"solution":[6,0,2,7,3,5,1,4]},
+  {"id":"cl-55","name":"Pearl Hall","difficulty":"Medium","size":8,"regions":["ABBBCCCC","BBCCCCCC","BBBBDCCC","BBBEDFFC","BGGDDFFF","BGDDDDDF","GGGGDDDF","GGGGHDDD"],"solution":[0,6,1,3,7,5,2,4]},
+  {"id":"cl-56","name":"Coral Hall","difficulty":"Medium","size":8,"regions":["AAAABBBC","ADEEEBBB","ADEEBBBB","DDFEEBBB","DFFFFGBB","DFHFFGGG","DFHHGGGG","HHHHHGGG"],"solution":[7,0,3,1,6,4,2,5]},
+  {"id":"cl-57","name":"Opal Hall","difficulty":"Medium","size":8,"regions":["AAAAAAAB","CCCAAABB","DDAAAAAA","DEEEAFFF","DDDFFFGG","HHHHHFGG","HHHHHFGG","HHHHHFFG"],"solution":[7,1,4,2,0,6,3,5]},
+  {"id":"cl-58","name":"Ivory Hall","difficulty":"Medium","size":8,"regions":["AAAAAAAA","BBBCAAAA","BDDDDAAA","BBEDDDAF","EEEEEDAF","EEEFEFFF","GEEFFFFH","GGHHHHHH"],"solution":[6,3,0,4,2,5,7,1]},
+  {"id":"cl-59","name":"Golden Hall","difficulty":"Medium","size":8,"regions":["ABBBBBCC","ABBBBDCC","AABBBDCC","AEEEEDCF","AAAEDDDG","AAEEDDGG","AAHHHGGG","AAHHHHGG"],"solution":[1,6,0,7,4,2,5,3]},
+  {"id":"cl-60","name":"Crystal Hall","difficulty":"Medium","size":8,"regions":["AAAAAAAB","CDDDAAEB","CDDDDFEE","CDCDDFEE","CCCDGEEE","CCGDGEGE","GGGGGEGE","GHGGGGGG"],"solution":[2,7,5,3,6,0,4,1]},
+  {"id":"cl-05","name":"Glass Garden","difficulty":"Hard","size":7,"regions":["ABBBCCC","ADBBCCC","ADBCCEE","AAFCEEE","FAFGEEE","FFFGGGE","FFFGGGE"],"solution":[3,1,4,0,6,2,5]},
+  {"id":"cl-61","name":"Amber Tower","difficulty":"Hard","size":7,"regions":["AAABBBB","AAAACCB","AAAACDD","AEDDDDD","EEDFFDD","EEDDGDD","EEEGGGG"],"solution":[3,5,0,2,4,1,6]},
+  {"id":"cl-62","name":"Silver Tower","difficulty":"Hard","size":7,"regions":["AAABBBC","AABBBCC","AAADDCC","AEEDDFF","EEEDDFF","EEDDFFF","EEEDDGG"],"solution":[0,2,5,3,1,4,6]},
+  {"id":"cl-63","name":"Jade Tower","difficulty":"Hard","size":7,"regions":["AABBBBB","AAABBCC","AAABCCC","DDDBCEE","DFDBCCE","DFDBFFG","FFFFFGG"],"solution":[3,0,4,2,6,1,5]},
+  {"id":"cl-64","name":"Ruby Tower","difficulty":"Hard","size":7,"regions":["AAAABBC","AAAABBB","DEEFFBB","DEEEFBB","DDEEFFB","GGEEEFF","GGEEEFF"],"solution":[6,2,5,0,4,1,3]},
+  {"id":"cl-65","name":"Pearl Tower","difficulty":"Hard","size":7,"regions":["AABBBBC","AABDBBC","ABBDDBC","BBBDDCC","EEBCCCF","EEECCCF","EEEGGGF"],"solution":[2,0,3,5,1,6,4]},
   {"id":"cl-07","name":"Signal Keep","difficulty":"Hard","size":8,"regions":["AAAAAABB","AAAAAAAB","AAAACDDD","AEADDDDD","EEEEDDDD","EFFGDDHH","GFFGGDDH","GGGGGGGG"],"solution":[6,0,4,1,5,2,7,3]},
+  {"id":"cl-66","name":"Coral Tower","difficulty":"Hard","size":8,"regions":["ABBBBBCD","ABABBBBD","AAAEFBDD","EEEEFFDD","EFFFFFFF","GFGGFHFF","GGGGGHFH","GGGGHHHH"],"solution":[6,3,1,7,0,4,2,5]},
+  {"id":"cl-67","name":"Opal Tower","difficulty":"Hard","size":8,"regions":["AAAAABBC","ADADBBBC","EDDDDBBB","EEDFFFFF","EEDDGGFF","EEEGGGGG","EEEEGGGG","HEEGGGGG"],"solution":[3,7,5,2,6,1,4,0]},
+  {"id":"cl-68","name":"Ivory Tower","difficulty":"Hard","size":8,"regions":["AAAABBBB","AAAACCBB","DDCCCBBE","DCCCFBGE","HHFCFGGE","HFFFFGEE","HFEEEEEE","HFFEEEEE"],"solution":[2,7,1,3,6,4,0,5]},
+  {"id":"cl-69","name":"Golden Tower","difficulty":"Hard","size":8,"regions":["AAAAAABB","CCAADDDD","CCCCDDDE","CCDDDDEE","CFDGDDDE","FFGGGDGE","HHGGDDGE","HHHGGGGG"],"solution":[6,3,0,5,1,4,7,2]},
+  {"id":"cl-70","name":"Crystal Tower","difficulty":"Hard","size":8,"regions":["AAABBBBC","AAABBBBC","AAABCCCC","AADDCCCC","AADEEFCC","GAHHEFCC","GGHFFFCC","HHHHHFFF"],"solution":[6,1,7,2,4,0,5,3]},
+  {"id":"cl-71","name":"Amber Palace","difficulty":"Hard","size":8,"regions":["AABBCCCC","ADBBCCCC","ADDBCCCC","EEFFCCGC","EEFFFGGG","EFFFGGHG","EEFFFHHH","EEFFFHHH"],"solution":[3,0,2,5,1,7,4,6]},
+  {"id":"cl-72","name":"Silver Palace","difficulty":"Hard","size":8,"regions":["AAAAABBB","AAACCBDD","EEECCDDD","FFECCGGG","FFFCCGGG","FHFCGGGG","HHFCGGGG","HHHGGGGG"],"solution":[3,5,7,2,4,0,6,1]},
+  {"id":"cl-73","name":"Jade Palace","difficulty":"Hard","size":8,"regions":["ABBBACCC","AAABACCC","AAAAADDC","AADDADCC","AEDDDDCC","EEEDFGCH","EEEFFGGH","EEEFGGHH"],"solution":[2,6,0,3,1,4,7,5]},
+  {"id":"cl-74","name":"Ruby Palace","difficulty":"Hard","size":8,"regions":["AAAAABBB","AAAAAABB","CCCDDDBB","CEEDDBBB","CCEEDDDD","FFEEEGDD","FFHEEGGD","FHHEEGGG"],"solution":[4,7,5,0,3,1,6,2]},
   {"id":"cl-08","name":"Ember Throne","difficulty":"Hard","size":9,"regions":["AAAABBBBB","AAAAABBBB","AAAAAABBC","DADEAFCCC","DDDEFFFCF","DDEEGFFFF","DEEHGGFFF","IIIHGGGFF","IIGGGGGFF"],"solution":[7,4,8,0,6,2,5,3,1]},
+  {"id":"cl-75","name":"Pearl Palace","difficulty":"Hard","size":9,"regions":["AAAABBBCC","AAADBCCCC","AAAABCCCC","AAEEBBBCC","AAAEEECCC","FAAAEEEGG","FAFHHHHHG","FAFFIHHGG","FFFFIIIGG"],"solution":[5,3,7,2,0,8,6,4,1]},
+  {"id":"cl-76","name":"Coral Palace","difficulty":"Hard","size":9,"regions":["AABBBCCCC","AABBBBCDC","AAAEBBCDD","AFEEEBCDD","FFEGEGCDD","EEEGGGCDD","EEGGGGGGD","EHHHHHGGD","EIHHHHHHD"],"solution":[7,5,2,4,0,8,6,3,1]},
+  {"id":"cl-77","name":"Opal Palace","difficulty":"Hard","size":9,"regions":["ABBBCCCCC","ABBBBBBCC","ABBDCCCCC","AAADDDEEE","AFFFDDDDE","AFFFFGDEE","HGGFGGGEE","HGGGGGGEE","HHHGGIGGE"],"solution":[2,7,3,1,8,4,6,0,5]},
+  {"id":"cl-78","name":"Ivory Palace","difficulty":"Hard","size":9,"regions":["AAAAABBCC","ADDDDDBCC","ADEEECCCC","FFFFECCGG","FFFFECGGG","FHFFFGGGG","FHHFFGGGG","FHFFIIIIG","HHHHHHIGG"],"solution":[5,2,0,6,4,8,3,7,1]},
+  {"id":"cl-79","name":"Golden Palace","difficulty":"Hard","size":9,"regions":["AAABBBBBB","ACABBBBBB","ACACBBBBD","CCCCBBEDD","CCCCBEEFG","CHHIEEEFG","HHIIIIEFF","IHHHIIIFF","IIIIIFFFF"],"solution":[0,3,1,7,5,8,4,2,6]},
+  {"id":"cl-80","name":"Crystal Palace","difficulty":"Hard","size":9,"regions":["AABBBCCCC","AABCCCDDC","AEEEDDDDD","EEEDDDDDD","FEEGGDDDG","FFEGGDDDG","FFHHGGDGG","FFFHHGGGI","FFHHHGGGI"],"solution":[3,5,0,2,6,1,7,4,8]},
+  {"id":"cl-81","name":"Amber Spire","difficulty":"Hard","size":9,"regions":["AAAAAABCC","DAAABBBBC","DAABBBBBC","EAEBFFGGG","EEEFFFFFG","EFFFFHGGG","EFFFHHGII","EEFHHHGGI","EEHHHHHHH"],"solution":[7,2,0,3,1,4,6,8,5]},
+  {"id":"cl-82","name":"Silver Spire","difficulty":"Hard","size":9,"regions":["AAABCCCCC","ABBBBCCDC","EEEEBCDDD","EEEEBDDDD","EEFFBDDDD","EEEFBFFDG","EEEFFFFGG","EEEEHHGGI","EEEHHHHGI"],"solution":[0,2,5,1,6,3,7,4,8]},
+  {"id":"cl-83","name":"Jade Spire","difficulty":"Hard","size":9,"regions":["AAAABBBBB","AACAADBBB","ACCAADDBD","ACCCADDDD","ACECFDDDD","EEEFFGDHH","EEFFFGGII","FFFFGGGGI","FFFFGGGII"],"solution":[0,6,1,5,2,7,3,8,4]},
+  {"id":"cl-10","name":"Iron Orchard","difficulty":"Hard","size":10,"regions":["AABBBBBBBB","AAAAAABBBC","AAADBBBBCC","DDADDDCCCC","EDDDDFFFCC","EDDDDGFFCC","EEDGGGFFFF","HEEGGGFFFI","HEJJJJJFFI","EEEEJJIIII"],"solution":[6,2,8,3,7,5,1,9,0,4]},
+  {"id":"cl-84","name":"Ruby Spire","difficulty":"Hard","size":10,"regions":["AAAABBBBBB","AAAABBCDBB","AAAAAEDDDD","AAAAEEDDFD","AAEEEDDDFD","GAEEEDDFFD","HHHHHDDFFD","HHDDDDFFFI","JHHDDDDFFI","JJJIIIIIII"],"solution":[4,6,3,5,7,0,8,1,9,2]},
+  {"id":"cl-85","name":"Pearl Spire","difficulty":"Hard","size":10,"regions":["AAAAAAAAAB","AAAAACAABB","ADDACCCBBE","DDDACCBBBE","DDDFFFFBBE","GDFFFBBBEE","GGFFFEEEEH","GGFFFEEIHH","GFFFFIEIII","JFFIIIIIII"],"solution":[3,5,2,6,4,8,1,9,7,0]},
+  {"id":"cl-86","name":"Coral Spire","difficulty":"Hard","size":10,"regions":["AAAAABBBBC","DDAAAAABBB","DEEEAAAAFF","DDDEEDAAAF","DDDDDDAAAF","DDDDDDAFFF","GDDHHFFFII","GDDJHIIIII","JJDJHHHIII","JJJJJHHIII"],"solution":[9,7,5,3,1,8,0,6,4,2]},
   {"id":"cl-09","name":"Starfall Court","difficulty":"Expert","size":9,"regions":["AAABCCDEE","AABBCCDED","AABBCCDDD","FFBBCCCDC","FFFBBBCCC","GFFFCCCCC","GFFHHHHHC","GGGGGHHHI","GGGHHHHII"],"solution":[8,6,0,5,3,1,4,2,7]},
-  {"id":"cl-10","name":"Iron Orchard","difficulty":"Hard","size":10,"regions":["AABBBBBBBB","AAAAAABBBC","AAADBBBBCC","DDADDDCCCC","EDDDDFFFCC","EDDDDGFFCC","EEDGGGFFFF","HEEGGGFFFI","HEJJJJJFFI","EEEEJJIIII"],"solution":[6,2,8,3,7,5,1,9,0,4]}
+  {"id":"cl-87","name":"Opal Spire","difficulty":"Expert","size":9,"regions":["AAABBBBCC","AABBBBBBD","EAAABBDDD","EAAFBBBDD","EFFFBDBDD","EFFFFDDDD","EEFGFDDDH","EFFGIHDDH","EIIIIHHHH"],"solution":[7,1,5,0,2,6,3,8,4]},
+  {"id":"cl-88","name":"Ivory Spire","difficulty":"Expert","size":9,"regions":["AABBBBBBB","ACCCBCBBD","ECCCCCDBD","ECCCCDDDD","EFCCCDDDD","EFFCCDDDD","EFFFFGHDD","EEFGGGHHH","FFFGGGIIH"],"solution":[1,4,0,3,7,2,5,8,6]},
+  {"id":"cl-89","name":"Golden Spire","difficulty":"Expert","size":9,"regions":["AABBCCCCD","AAAACCCCD","AACCCCCCD","AECCCCCCD","EEFCCCCDD","EFFGGGGDD","GFGGHHHDD","GGGGGHIII","GGGGHHHHI"],"solution":[3,0,5,1,7,2,6,4,8]},
+  {"id":"cl-90","name":"Crystal Spire","difficulty":"Expert","size":9,"regions":["AAAABCCCC","AAAABBDDC","AAAABBDDD","AEAAEBDFD","AEEEEDDFD","GHEEEEFFF","HHHHEEEIF","HHEEEEEII","HHHHHHIII"],"solution":[5,2,4,6,3,0,8,1,7]},
+  {"id":"cl-91","name":"Amber Summit","difficulty":"Expert","size":9,"regions":["AAAABBBBC","DDABBEEBB","DFAAAEBBB","DFFFFEEEB","DDDFEEEEE","DDGEEGEEE","DGGGGGEEE","DDGGHHEIE","DDGGHEEEE"],"solution":[8,2,6,1,5,0,3,7,4]},
+  {"id":"cl-92","name":"Silver Summit","difficulty":"Expert","size":9,"regions":["AAAAAABBB","CAABBBBBD","CEEEFFFDD","CEEEFFFDD","EEGEFFFDD","GEGEFFDDD","GGGFFDDHD","GFFFGGDHD","GGGGGGIHH"],"solution":[1,3,0,2,8,5,7,4,6]},
+  {"id":"cl-93","name":"Jade Summit","difficulty":"Expert","size":9,"regions":["ABBBBCCCC","AADDECCCC","DDDDEEEEC","DDDEEFFFF","DDDDDDFFF","DDDFFFFFF","DGDFFFHFF","GGHHFHHFF","HHHHHHIII"],"solution":[3,0,8,4,2,6,1,5,7]},
+  {"id":"cl-94","name":"Ruby Summit","difficulty":"Expert","size":10,"regions":["AAAABBBCCC","AAAABBBBCC","ADDDBDBBCC","AAADBDBBCC","AAADDDBBCE","FAGGDDEEEE","FFFGGDHEII","JGFGGHHHHI","JGGGGGGHHH","JJJJHHHHHH"],"solution":[7,5,3,1,9,0,8,6,4,2]},
+  {"id":"cl-95","name":"Pearl Summit","difficulty":"Expert","size":10,"regions":["AAAABCCCCC","AAAABBCDCC","AEEEBDCDDC","AEEEBDDDFC","AEBBBDFFFF","AEBBGDDHFF","AEBIGGIHFF","AEEIIIIHHF","AAAAIIIHHF","AIIIIIJJFF"],"solution":[0,8,1,5,2,4,7,3,9,6]},
+  {"id":"cl-96","name":"Coral Summit","difficulty":"Expert","size":10,"regions":["AAAAAAABBB","CCAAAADDDB","CCCAEAEEDD","FFFAEEEEED","FFFFFEGEEE","FFHHFGGEEI","FHHGGGGEEI","FFHHGHGIEI","JHHHHHGIII","HHHHHHGGII"],"solution":[7,4,2,9,5,1,6,3,0,8]},
+  {"id":"cl-97","name":"Opal Summit","difficulty":"Expert","size":10,"regions":["AAAAAABBCD","EEEEABBBBD","EEEEAABBDD","FEEEEEEDDD","FFEEDDDDDD","FGGEDDHHDD","FGGHHHHDDD","GGHHHHDDII","GGHHHHIIII","JHHHHHIIII"],"solution":[8,4,6,3,1,9,2,5,7,0]},
+  {"id":"cl-98","name":"Ivory Summit","difficulty":"Expert","size":10,"regions":["AABBBCCCCD","AAABBCCECD","AAFBBBCECD","AAFFFBCEED","GAAHFBIEDD","GGAHHIIEDD","GAAGHIDDDD","GGGGJJJJDD","JJJGJDDDDD","JJJJJJDDDD"],"solution":[3,8,2,7,1,6,4,0,9,5]},
+  {"id":"cl-99","name":"Golden Summit","difficulty":"Expert","size":10,"regions":["AAABBBBBCC","AADBBBBBCC","AAABEBCCCC","FFFEEBCCCC","FEEEEECCGG","FEECCCCCCG","EEEHHCCGGG","EEEEHCCCII","EEHHHHHJII","HHHHHHHHII"],"solution":[0,2,5,1,3,6,8,4,7,9]},
+  {"id":"cl-100","name":"Crystal Summit","difficulty":"Expert","size":10,"regions":["AAAAABBCCD","AAAABBBCDD","AAABBCCCDE","FAGBBBBCCE","FFGGBBBCEE","FFGGBHHHEE","IFFFHHHEEE","JJFHHHEEEE","JJFHHHEEEE","JJJHHHEEEE"],"solution":[4,9,7,5,3,6,0,2,8,1]}
 ]}
 </script>
 
@@ -533,11 +627,18 @@
 
   let saved = {};
   try { saved = JSON.parse(localStorage.getItem(STORE)) || {}; } catch { saved = {}; }
-  saved.best = saved.best || {};
+  // Only wins write best times. Old saves may include nonconsecutive wins.
+  if (!saved || typeof saved !== 'object' || Array.isArray(saved)) saved = {};
+  if (!saved.best || typeof saved.best !== 'object' || Array.isArray(saved.best)) saved.best = {};
+  const solved = p => Number.isFinite(saved.best[p.id]) && saved.best[p.id] >= 0;
+  const current = () => puzzles.findIndex(p => !solved(p));
+  const available = i => Number.isInteger(i) && i >= 0 && i < puzzles.length &&
+    (solved(puzzles[i]) || i === current());
+  const resume = puzzles.findIndex(p => p.id === saved.puzzleId);
   const persist = () => { try { localStorage.setItem(STORE, JSON.stringify(saved)); } catch { /* storage blocked */ } };
 
   const S = {
-    idx: Math.min(Math.max(0, saved.idx | 0), Math.max(0, puzzles.length - 1)),
+    idx: available(resume) ? resume : Math.max(0, current()),
     p: null, board: [], history: [], mode: 'cycle', focus: 0,
     hints: 0, won: false, startedAt: 0, elapsed: 0, tick: 0, cells: [],
   };
@@ -574,10 +675,28 @@
   function drawTimer() { $('#timer').textContent = fmt(elapsed()); }
 
   // ---------------------------------------------------------------- build
+  function updateNavigation() {
+    const first = current();
+    const choose = $('#choose');
+    choose.replaceChildren();
+    puzzles.forEach((p, i) => {
+      const status = solved(p) ? '✓' : i === first ? 'Play' : 'Locked';
+      const option = document.createElement('option');
+      option.textContent = `${i + 1}. ${p.name} · ${status}`;
+      option.disabled = !available(i);
+      choose.appendChild(option);
+    });
+    choose.selectedIndex = S.idx;
+    $('#progress').textContent = `${puzzles.filter(solved).length} / ${puzzles.length} solved`;
+    $('#prev').disabled = !available(S.idx - 1);
+    $('#next').disabled = !available(S.idx + 1);
+  }
+
   function loadPuzzle(idx) {
+    if (!available(idx)) return;
     stopTimer();
     S.idx = idx; S.p = puzzles[idx];
-    saved.idx = idx; persist();
+    saved.puzzleId = S.p.id; persist();
     S.board = new Array(S.p.n * S.p.n).fill(EMPTY);
     S.history = []; S.hints = 0; S.won = false; S.elapsed = 0; S.focus = 0;
     winEl.hidden = true;
@@ -585,8 +704,7 @@
     $('#puzzle-name').textContent = S.p.name;
     const d = $('#difficulty'); d.textContent = S.p.difficulty; d.dataset.level = S.p.difficulty;
     $('#puzzle-index').textContent = `${idx + 1} / ${puzzles.length}`;
-    $('#prev').disabled = idx === 0;
-    $('#next').disabled = idx === puzzles.length - 1;
+    updateNavigation();
     say(`${S.p.name}: place ${S.p.n} crowns, one per row, column, and region. No two may touch.`);
     render();
   }
@@ -650,7 +768,7 @@
     $('#undo').disabled = S.history.length === 0 || S.won;
     $('#hint').disabled = S.won;
     const best = saved.best[p.id];
-    $('#best').textContent = best ? `Best ${fmt(best)}` : 'No best time yet';
+    $('#best').textContent = solved(p) ? `Best ${fmt(best)}` : 'No best time yet';
     frameEl.classList.toggle('solved', S.won);
     drawTimer();
     return a;
@@ -724,14 +842,16 @@
     stopTimer();
     const t = S.elapsed;
     const prev = saved.best[S.p.id];
-    const record = !prev || t < prev;
+    const record = !solved(S.p) || t < prev;
     if (record) { saved.best[S.p.id] = Math.round(t); persist(); }
+    updateNavigation();
     render();
     const hintText = S.hints ? ` with ${S.hints} hint${S.hints === 1 ? '' : 's'}` : ' with no hints';
     say(`Solved! Every row, column, and region holds one crown, and none touch. Time ${fmt(t)}.`, 'win');
     $('#win-detail').textContent = `${S.p.name} solved in ${fmt(t)}${hintText}.${record ? ' New best time!' : ''}`;
-    const last = S.idx === puzzles.length - 1;
-    $('#win-next').textContent = last ? 'Play again' : 'Next puzzle';
+    const next = winTarget();
+    $('#win-next').textContent = next === S.idx + 1 ? 'Next puzzle' :
+      current() < 0 ? 'Play again' : `Continue to puzzle ${next + 1}`;
     winEl.hidden = false;
     $('#win-next').focus();
   }
@@ -846,11 +966,18 @@
   $('#undo').addEventListener('click', undo);
   $('#hint').addEventListener('click', giveHint);
   $('#reset').addEventListener('click', reset);
+  $('#choose').addEventListener('change', e => {
+    loadPuzzle(e.target.selectedIndex);
+    e.target.selectedIndex = S.idx;
+  });
   $('#prev').addEventListener('click', () => S.idx > 0 && loadPuzzle(S.idx - 1));
   $('#next').addEventListener('click', () => S.idx < puzzles.length - 1 && loadPuzzle(S.idx + 1));
   function closeWin() { winEl.hidden = true; S.cells[S.focus].focus(); }
   $('#win-stay').addEventListener('click', closeWin);
-  $('#win-next').addEventListener('click', () => loadPuzzle(S.idx < puzzles.length - 1 ? S.idx + 1 : 0));
+  function winTarget() {
+    return available(S.idx + 1) ? S.idx + 1 : Math.max(0, current());
+  }
+  $('#win-next').addEventListener('click', () => loadPuzzle(winTarget()));
   winEl.addEventListener('keydown', (e) => {
     if (e.key !== 'Tab') return;
     const btns = [$('#win-stay'), $('#win-next')];
