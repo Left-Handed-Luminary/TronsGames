@@ -69,6 +69,35 @@ section button{background:#263d5c;border-radius:.35em;font-size:.72em;padding:.5
  #adjust{bottom:17%}#tools .box{width:2.4em;height:2.4em}#extra{width:6.8em}
  #center{top:52%}
 }
+@media(pointer:coarse), (max-height:530px), (max-width:540px){
+ #tools{left:max(2%,env(safe-area-inset-left));gap:5px}
+ #tools .box{min-width:40px;min-height:40px}
+ #call{min-height:44px;bottom:max(3%,env(safe-area-inset-bottom))}
+ #call .arrow{min-width:44px;font-size:max(23px,1.3em)}
+ #play{height:100%;font-size:max(16px,1em)}
+ #adjust{bottom:calc(max(3vh,env(safe-area-inset-bottom)) + max(44px,2.45em) + 6px)}
+ #adjust button,#extra,#center,section button{font-size:max(13px,.69em);min-height:40px}
+ #extra{right:6%;bottom:calc(8% + 4.45em + 13px);width:auto;min-width:66px}
+ #action,#stick{min-height:64px;min-width:64px}
+ #center{left:max(3%,env(safe-area-inset-left));width:auto;right:auto}
+ #options{display:flex;flex-wrap:wrap;justify-content:center;gap:4px}
+ section{font-size:max(17px,1em);padding:.6em;width:min(94vw,24em);max-height:95dvh}
+ section *{touch-action:pan-y}
+ section button{margin:0}
+ section p{font-size:max(13px,.67em)}
+ #brand{left:max(3%,env(safe-area-inset-left))}
+ #map{right:max(2%,env(safe-area-inset-right))}
+}
+@media(max-aspect-ratio:1/1){
+ #call{bottom:21%}
+ #adjust{bottom:calc(21% + max(44px,2.45em) + 6px)}
+ #tools{top:7%}
+ #extra{bottom:calc(4% + max(64px,22.25vw) + 12px)}
+}
+@media(orientation:landscape) and (max-height:480px){
+ #extra{bottom:calc(8% + max(64px,17.8vh) + 12px)}
+ #hint{font-size:12px}
+}
 </style>
 <canvas id=scene></canvas><canvas id=overlay></canvas>
 <svg id=mask viewBox="0 0 1000 600" preserveAspectRatio=none>
@@ -353,7 +382,7 @@ function badges(){
  for(let [n,p] of data.entries()){
  let X=clamp(p.X,Math.max(W*.085,last+gap),W*.915-(3-n)*gap)
  last=X
- let Y=clamp(p.Y,H*(W>H?.315:.34),H*.57)
+ let Y=clamp(p.Y,H*(W>H?.315:.34),H*(X<W*.3&&!$('center').hidden?.43:.57))
  let col=colors[p.i]
  markers.push({X,Y,i:p.i})
  ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(X-5,Y+r+4);ctx.lineTo(X+5,Y+r+4);ctx.lineTo(X,Y+r+11);ctx.fill()
@@ -608,19 +637,33 @@ function closeMenu(){paused=false;$('pauseScreen').hidden=true}
 $('pause').onclick=()=>menu();$('play').onclick=()=>menu(true)
 $('sound').onclick=()=>{muted=!muted;$('waves').style.display=muted?'none':'';tone(500)}
 $('next').onclick=()=>cycle(1);$('prev').onclick=()=>cycle(-1);$('action').onclick=action
+// Browsers can omit a click for a second thumb or immediately after a drag.
+// Activate the original button once on release, and cancel the synthetic click.
+function touchButton(event){
+ const button=event.target.closest('button')
+ if(!button)return
+ event.preventDefault()
+ for(const finger of event.changedTouches){
+   const hit=document.elementFromPoint(finger.clientX,finger.clientY)
+   if(button.contains(hit)){button.click();break}
+ }
+}
+document.addEventListener('touchend',touchButton,{passive:false})
 function steer(e){
  if(stickId!==e.pointerId)return
  let b=$('stick').getBoundingClientRect(),dx=e.clientX-b.x-b.width/2,dy=e.clientY-b.y-b.height/2,r=b.width*.27,k=Math.max(r,Math.hypot(dx,dy))
  joy=[dx/k,-dy/k];$('knob').style.transform='translate('+joy[0]*r+'px,'+-joy[1]*r+'px)'
 }
 function release(){stickId=null;joy=[0,0];$('knob').style.transform=''}
-$('stick').onpointerdown=e=>{stickId=e.pointerId;$('stick').setPointerCapture(stickId);steer(e)}
-$('stick').onpointermove=steer;$('stick').onlostpointercapture=release
+$('stick').onpointerdown=e=>{if(stickId!=null)return;stickId=e.pointerId;$('stick').setPointerCapture(stickId);steer(e)}
+$('stick').onpointermove=steer
+function endStick(e){if(e.pointerId===stickId)release()}
+for(const type of ['pointerup','pointercancel','lostpointercapture'])$('stick').addEventListener(type,endStick)
 $('audible').onclick=()=>menu(true);$('motion').onclick=()=>menu('motion')
 $('extra').onclick=extra;$('center').onclick=()=>look=pitch=0
 let press
 screenCanvas.onpointerdown=e=>{
- if(paused)return
+ if(paused||press)return
  let dx=e.clientX,dy=e.clientY
  let sorted=markers.map(m=>({...m,d:Math.hypot(dx-m.X,dy-m.Y)})).sort((a,b)=>a.d-b.d)
  press={id:e.pointerId,start:performance.now(),i:sorted[0]?.d<Math.max(25,H*.06)?sorted[0].i:-1,dx,dy,look,pitch,state}
@@ -632,7 +675,7 @@ screenCanvas.onpointermove=e=>{
  if(Math.hypot(dx,dy)>6)press.drag=true
  if(press.drag){look=press.look+dx/W*4.5;pitch=clamp(press.pitch-dy/H*1.4,-.78,.58)}
 }
-screenCanvas.onpointercancel=()=>press=null
+screenCanvas.onpointercancel=e=>{if(press?.id===e.pointerId)press=null}
 screenCanvas.onpointerup=e=>{
  if(press?.id!==e.pointerId)return
  let p=press;press=null
@@ -653,7 +696,8 @@ onkeydown=e=>{
 }
 onkeyup=e=>keys[e.key.toLowerCase()]=false
 document.onvisibilitychange=()=>{if(document.hidden&&!paused&&state!=='ready')menu()}
-onresize=resize
+onresize=()=>{press=null;release();resize()}
+window.addEventListener('blur',()=>{press=null;release();keys={}})
 let last=0
 function frame(t){
  let dt=Math.min(.1,(t-last)/1000);last=t
