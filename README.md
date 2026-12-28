@@ -14,7 +14,7 @@ AI-generated browser games and interactive experiments in HTML, CSS, and JavaScr
 
 **[Play the browser game collection](https://left-handed-luminary.github.io/TronsGames/)**
 
-Explore 26 games and interactive experiments, including Crystal Madness, Mega Minesweeper, Vector Maze, Newton's Cradle, and Davidic Lyre.
+Explore 27 games and interactive experiments, including Crystal Madness, Mega Minesweeper, Vector Maze, Newton's Cradle, and Davidic Lyre.
 
 This project explores rapid AI-assisted development with Gemini through individual playable HTML pages. Open the gallery to play, or browse the source to inspect the code. No build step required.
 ## About the Project
@@ -60,6 +60,7 @@ The repository includes several one-page games and experiments, including:
 | `mergation.html` | Merge-style browser game prototype |
 | [Night Bowling](night-bowling.html) | Calming nighttime bowling game |
 | `perspective-crossing.html` | Perspective-illusion loop of a rainy night crossing: a flat telephoto drawing that opens into 3D, with play, pause, scrub and shot captions. Generated from the Claude skill below (tests: `node --test tools/test-perspective-crossing.mjs`) |
+| [QB Helmet Cam](qb-helmet-cam.html) | Touch-controlled 3D football with a first-person helmet view, live routes, audibles, and four five-minute quarters |
 | `reverse2048.html` | Reverse 2048 puzzle where you split tiles down to zero score |
 | `simon-writes.html` | Simon-style rhythm game with the moves written down, trap lines, fading ink, and a silent night mode that keeps time with a light pulse (tests: `node --test tools/test-simon-writes.mjs`) |
 | `sleepy-puzzle.html` | Gentle tile-swapping picture puzzle with sleepy animal scenes |
