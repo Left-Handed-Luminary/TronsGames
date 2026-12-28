@@ -124,6 +124,7 @@ node --test tools/test-reverse2048.mjs
 | `test-reverse2048.mjs` | Browser | Splits, blocked moves, score clamp, 2-tile banking, undo, hints, victory; proves both modes are winnable. |
 | `test-mega-minesweeper.mjs` | Browser | First-click safety, mine count, neighbor numbers, flood fill, flags, win/lose, solver AI deductions. |
 | `test-sleepy-puzzle.mjs` | Browser | Level curve, shuffle never pre-solved, tap/swipe swaps, "Fix one tile", reshuffle, win overlay, saved level. |
+| `test-tiny-throttle-tour.mjs` | Node + browser | Tiny Throttle Tour tracks, physics, gadgets, upgrades, unlocks and saves; then plays the real page: car choice, two-thumb touch, control layout at Fold6 sizes, crowd on a win, saved progress. |
 | `test-cosmic-9ball.mjs` | Browser | Cosmic 9-Ball table physics. |
 | `test-mergation.mjs` | Browser | Mergation block physics (needs the three.js CDN). |
 
