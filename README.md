@@ -6,7 +6,7 @@ This site is hosted inside of github. To play the games:
 https://left-handed-luminary.github.io/TronsGames/
 
 
-This repository contains a set of self-contained browser games. Each game was generated in one shot with Gemini as a single-page HTML file, then saved as an individual playable page. The goal was to test how far a modern AI coding assistant can go from prompt to playable prototype without a traditional multi-file project structure.
+This repository contains a set of self-contained browser games. Each game was ideated by Brian Bass and generated in one shot with Gemini, Claude, or Codex as a single-page HTML file, then saved as an individual playable page. The goal was to test how far a modern AI coding assistant can go from prompt to playable prototype without a traditional multi-file project structure.
 
 # TronsGames
 
@@ -14,9 +14,9 @@ AI-generated browser games and interactive experiments in HTML, CSS, and JavaScr
 
 **[Play the browser game collection](https://left-handed-luminary.github.io/TronsGames/)**
 
-Explore 27 games and interactive experiments, including Crystal Madness, Mega Minesweeper, Vector Maze, Newton's Cradle, and Davidic Lyre.
+Explore 28 games and interactive experiments, including Crystal Madness, Mega Minesweeper, Vector Maze, Newton's Cradle, and Davidic Lyre.
 
-This project explores rapid AI-assisted development with Gemini through individual playable HTML pages. Open the gallery to play, or browse the source to inspect the code. No build step required.
+This project explores rapid AI-assisted development with Gemini, Claude, and Codex through individual playable HTML pages. Open the gallery to play, or browse the source to inspect the code. No build step required.
 ## About the Project
 
 TronsGames explores a simple idea:
@@ -64,6 +64,7 @@ The repository includes several one-page games and experiments, including:
 | `reverse2048.html` | Reverse 2048 puzzle where you split tiles down to zero score |
 | `simon-writes.html` | Simon-style rhythm game with the moves written down, trap lines, fading ink, and a silent night mode that keeps time with a light pulse (tests: `node --test tools/test-simon-writes.mjs`) |
 | `sleepy-puzzle.html` | Gentle tile-swapping picture puzzle with sleepy animal scenes |
+| `tiny-throttle-tour.html` | Isometric RC car racing in a 16-bit console style: eight courses, a choice of car before each race (four to start, two to unlock), upgrades, chip-style sound, and touch controls along the bottom sized for foldable phones (tests: `node --test tools/test-tiny-throttle-tour.mjs`) |
 | `vector-maze.html` | Vector-line sliding maze puzzle game |
 | `wordle-clone.html` | Wordle-style word puzzle game |
 
@@ -134,7 +135,7 @@ This repository works as both a game collection and a snapshot of AI-assisted de
 
 ## AI-Assisted Development Note
 
-These games were generated with Gemini in one shot, with each game created as a complete standalone HTML page.
+These games were ideated by Brian Bass and generated with Gemini, Claude, and Codex in one shot, with each game created as a complete standalone HTML page.
 
 The repository reflects an experiment in prompt-driven software creation, rapid prototyping, and AI-generated game design. Some games may still need polish, bug fixes, accessibility improvements, mobile tuning, or better scoring systems.
 
@@ -155,11 +156,11 @@ Planned or possible enhancements:
 - CSS
 - JavaScript
 - Browser APIs
-- AI-assisted generation with Gemini
+- AI-assisted generation with Gemini, Claude, and Codex
 
 ## Author
 
-Created by Brian Bass.
+Ideated by Brian Bass. Made with Gemini, Claude, and Codex.
 
 - GitHub: [Left-Handed-Luminary](https://github.com/Left-Handed-Luminary)
 - LinkedIn: [Brian Bass](https://www.linkedin.com/in/brianaldenbass)
