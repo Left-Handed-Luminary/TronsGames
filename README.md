@@ -6,7 +6,7 @@ This site is hosted inside of github. To play the games:
 https://left-handed-luminary.github.io/TronsGames/
 
 
-This repository contains a set of self-contained browser games. Each game was generated in one shot with Gemini as a single-page HTML file, then saved as an individual playable page. The goal was to test how far a modern AI coding assistant can go from prompt to playable prototype without a traditional multi-file project structure.
+This repository contains a set of self-contained browser games. Each game was ideated by Brian Bass and generated in one shot with Gemini, Claude, or Codex as a single-page HTML file, then saved as an individual playable page. The goal was to test how far a modern AI coding assistant can go from prompt to playable prototype without a traditional multi-file project structure.
 
 # TronsGames
 
@@ -16,7 +16,7 @@ AI-generated browser games and interactive experiments in HTML, CSS, and JavaScr
 
 Explore 28 games and interactive experiments, including Crystal Madness, Mega Minesweeper, Vector Maze, Newton's Cradle, and Davidic Lyre.
 
-This project explores rapid AI-assisted development with Gemini through individual playable HTML pages. Open the gallery to play, or browse the source to inspect the code. No build step required.
+This project explores rapid AI-assisted development with Gemini, Claude, and Codex through individual playable HTML pages. Open the gallery to play, or browse the source to inspect the code. No build step required.
 ## About the Project
 
 TronsGames explores a simple idea:
@@ -135,7 +135,7 @@ This repository works as both a game collection and a snapshot of AI-assisted de
 
 ## AI-Assisted Development Note
 
-These games were generated with Gemini in one shot, with each game created as a complete standalone HTML page.
+These games were ideated by Brian Bass and generated with Gemini, Claude, and Codex in one shot, with each game created as a complete standalone HTML page.
 
 The repository reflects an experiment in prompt-driven software creation, rapid prototyping, and AI-generated game design. Some games may still need polish, bug fixes, accessibility improvements, mobile tuning, or better scoring systems.
 
@@ -156,11 +156,11 @@ Planned or possible enhancements:
 - CSS
 - JavaScript
 - Browser APIs
-- AI-assisted generation with Gemini
+- AI-assisted generation with Gemini, Claude, and Codex
 
 ## Author
 
-Created by Brian Bass.
+Ideated by Brian Bass. Made with Gemini, Claude, and Codex.
 
 - GitHub: [Left-Handed-Luminary](https://github.com/Left-Handed-Luminary)
 - LinkedIn: [Brian Bass](https://www.linkedin.com/in/brianaldenbass)
